@@ -2,7 +2,7 @@
 
 This page builds a small scenario in Python, validates it, saves it in several formats, and exports it
 to graph tools. It is a reduced version of the motivating example of the paper (credential phishing
-against a mailbox); the full version is `examples/13_motivating_example/data/scenario.yaml`.
+against a mailbox); the full version is `case_studies/motivating_example/scenario.yaml`.
 
 Install the package with the optional dependencies used below:
 
@@ -183,7 +183,7 @@ In scenario files, relationships can be written with the metamodel label instead
 
 ```yaml
 relationships:
-  - {type: grantsAccessTo, source: mailbox-account, target: emails, privilege_level: standard}
+  - {type: grantsAccessTo, source: macc, target: emails, privilege_level: pl-user}
 ```
 
 See [I/O](io.md) for the format.
@@ -209,9 +209,9 @@ see [Adapters](adapters.md).
 The same steps are available from the terminal:
 
 ```bash
-metamodel validate examples/13_motivating_example/data/scenario.yaml
-metamodel inspect examples/13_motivating_example/data/scenario.yaml
-metamodel convert examples/13_motivating_example/data/scenario.yaml -o scenario.graphml
+metamodel validate case_studies/motivating_example/scenario.yaml
+metamodel inspect case_studies/motivating_example/scenario.yaml
+metamodel convert case_studies/motivating_example/scenario.yaml -o scenario.graphml
 metamodel schema grantsAccessTo
 ```
 
@@ -221,4 +221,4 @@ See [CLI](cli.md).
 
 * [Metamodel](metamodel.md) and the [schema reference](schema.md) for every entity, relationship, and multiplicity;
 * [Validation](validation.md) for what is checked;
-* `examples/13_motivating_example` for the full scenario and its variant with phishing-resistant MFA.
+* `case_studies/motivating_example` for the full scenario and its variant with phishing-resistant MFA.

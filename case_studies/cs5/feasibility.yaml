@@ -1,0 +1,52 @@
+# Preconditions of the threat steps of CS5 (Table S-patterns of the supplementary material),
+# as typed graph patterns over the metamodel; see metamodel.feasibility.patterns for the format.
+steps:
+  ts1:
+    ttp: T1566.002
+    variables: {h: HumanVulnerability, u: User, a: Account}
+    edges: [[affects, h, u], [hasAccount, u, a]]
+    negatives: [a, u]
+    inferred: [[exploits, s, h]]
+  ts2:
+    ttp: T1584.001
+    adversary_side: true
+    variables: {}
+  ts3:
+    ttp: T1105
+    variables: {u: User, b: Account, n: Node, k: Connection}
+    edges: [[hasAccount, u, b], [grantsAccessTo, b, n], [isSource, n, k]]
+    constraints: ["k.scope = 'outbound'"]
+    requires: [[ts1, u]]
+    negatives: [n]
+  ts4:
+    ttp: T1204.002
+    variables: {h: HumanVulnerability, u: User, b: Account, n: Node, o: OSInstance, w: OS}
+    edges: [[affects, h, u], [hasAccount, u, b], [grantsAccessTo, b, n], [runsOS, n, o], [instanceOf, o, w]]
+    requires: [[ts3, n]]
+    negatives: [n, u]
+    inferred: [[exploits, s, h]]
+    notes: "informal constraint not evaluated: w  can execute the delivered file"
+  ts5:
+    ttp: T1218.011
+    variables: {n: Node, o: OSInstance, w: OS}
+    edges: [[runsOS, n, o], [instanceOf, o, w]]
+    constraints: ["w.family = 'windows'"]
+    requires: [[ts4, n]]
+    negatives: [n]
+  ts6:
+    ttp: T1588.001
+    adversary_side: true
+    variables: {}
+  ts7:
+    ttp: T1071
+    variables: {n: Node, k: Connection, r: Resource}
+    edges: [[isSource, n, k], [hostsResource, n, r]]
+    constraints: ["k.scope = 'outbound'"]
+    requires: [[ts5, n]]
+    negatives: [n]
+    inferred: [[targetsResource, s, r]]
+
+# Outcomes reported in the paper for the instance and for its variant.
+expected:
+  scenario: {ts1: feasible, ts2: feasible, ts3: feasible, ts4: feasible, ts5: feasible, ts6: feasible, ts7: feasible}
+  variant: {ts1: feasible, ts2: feasible, ts3: feasible, ts4: feasible, ts5: not feasible, ts6: feasible, ts7: not feasible}

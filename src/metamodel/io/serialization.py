@@ -90,6 +90,30 @@ def coerce_value(value: Any, kind: str) -> Any:
     return value
 
 
+_LEGACY_NOTES = {"ThreatStep": (("preconditions", "Precondition"), ("postconditions", "Postcondition"))}
+
+
+def _migrate_legacy_attributes(entity_type: str, item: dict, coerce: bool) -> str | None:
+    """Move removed free-text attributes into ``notes`` (e.g. ThreatStep.preconditions)."""
+    moved = []
+    for attribute, prefix in _LEGACY_NOTES.get(entity_type, ()):
+        if attribute not in item:
+            continue
+        values = item.pop(attribute)
+        if coerce:
+            values = coerce_value(values, "list")
+        if isinstance(values, str):
+            values = [values]
+        notes = item.get("notes") or []
+        if coerce:
+            notes = coerce_value(notes, "list") or []
+        item["notes"] = list(notes) + [f"{prefix}: {value}" for value in (values or [])]
+        moved.append(attribute)
+    if moved:
+        return f"{', '.join(moved)} moved to notes (removed attribute)."
+    return None
+
+
 def data_to_model(
     data: dict,
     *,
@@ -133,6 +157,9 @@ def data_to_model(
             continue
         cls = registry.get_entity_class(entity_type)
         kinds = entity_attribute_kinds(cls)
+        migrated = _migrate_legacy_attributes(entity_type, item, coerce)
+        if migrated:
+            warnings.append(f"entity {ref or index!r} ({entity_type}): {migrated}")
         allowed = set(kinds) | {"name", "description", "source"}
         unknown = sorted(set(item) - allowed)
         if unknown:

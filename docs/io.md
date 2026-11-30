@@ -45,7 +45,7 @@ relationships:
 ```python
 from metamodel.io import loadModel, saveModel, parseScenario, model_to_data
 
-model = loadModel("examples/13_motivating_example/data/scenario.yaml")   # format from the extension
+model = loadModel("case_studies/motivating_example/scenario.yaml")   # format from the extension
 saveModel(model, "scenario.json")
 saveModel(model, "scenario_csv", "csv")   # a directory of CSV files
 saveModel(model, "load.cypher")
@@ -57,6 +57,35 @@ Format-specific functions remain available: `loadJsonScenario`, `saveJsonScenari
 `saveYamlScenario`, `loadCsvScenario(entities_csv, relationships_csv)`, `loadCsvDirectory(dir)`,
 `saveCsvScenario`, `saveCsvDirectory`, and the string variants `loadsJsonScenario`, `dumpsJsonScenario`,
 `loadsYamlScenario`, `dumpsYamlScenario`.
+
+## Variants
+
+A variant is a patch on the data of a JSON or YAML scenario, used for the negative variants of the case studies of
+the paper. Operations are applied in the order `metadata` (keys replaced), `remove`, `set`, `add`; removing an entity
+also removes its relationships.
+
+```yaml
+name: CS1 negative variant
+description: The JBoss instance is updated to a version outside the affected range.
+metadata: {completeness: [Node, ApplicationInstance]}
+set:
+  jbi: {version: "7.1.1"}
+remove:
+  entities: [cv]
+  relationships: [r-12]
+add:
+  entities: [{id: ac, type: SecurityControl, name: Application control}]
+  relationships: [{type: protects, source: ac, target: n1}]
+```
+
+```python
+from metamodel.io.variants import applyVariantData, loadVariant
+
+model = loadVariant("case_studies/cs1/scenario.yaml", "case_studies/cs1/variant.yaml")
+```
+
+`applyVariantData(data, variant)` works on already-parsed dictionaries and returns a new one. The variant name is
+stored in the model metadata under `variant`.
 
 ## CSV
 

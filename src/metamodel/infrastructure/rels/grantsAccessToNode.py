@@ -15,6 +15,6 @@ class grantsAccessToNode(BaseRelationship):
     source_type = Account
     target_type = Node
     source_cardinality = '0..*'
-    target_cardinality = '0..*'
+    target_cardinality = '1..*'
     _domain_attributes = ('privilege_level',)
     _entity_attributes = {'privilege_level': PrivilegeLevel}

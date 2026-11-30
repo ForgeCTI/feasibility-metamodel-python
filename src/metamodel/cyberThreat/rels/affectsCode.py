@@ -12,4 +12,4 @@ class affectsCode(BaseRelationship):
     source_type = ConfigVulnerability
     target_type = Code
     source_cardinality = '0..*'
-    target_cardinality = '0..*'
+    target_cardinality = '1..*'

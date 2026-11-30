@@ -1,0 +1,7 @@
+# Negative variant of CS2 (Table 6 of the paper): TS4 (T1021.002) is not feasible.
+name: CS2 negative variant
+description: SMB administrative shares are disabled on N2 and the configuration inventory is declared complete.
+metadata:
+  completeness: [ConfigVulnerability]
+remove:
+  entities: [cv]

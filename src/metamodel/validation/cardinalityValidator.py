@@ -19,15 +19,11 @@ def validateCardinalities(model) -> ValidationReport:
     constrains outgoing relationships per source entity, while the
     source cardinality constrains incoming relationships per target entity.
 
-    Two refinements follow the metamodel:
-
-    * a metamodel association with several target types (e.g. ``affects`` from
-      SoftwareVulnerability to OS and to Application) is implemented by one class
-      per target type sharing the same ``label`` and source type; its target
-      cardinality is checked on the union of these classes (e.g. a software
-      vulnerability affects at least one OS or application);
-    * ``cardinality_counts`` lists other relationship classes whose instances also
-      count, e.g. application and OS instances run by a node count as resources it hosts.
+    A metamodel association with several target types (e.g. ``affects`` from
+    SoftwareVulnerability to OS and to Application) is implemented by one class
+    per target type sharing the same ``label`` and source type; its target
+    cardinality is checked on the union of these classes (e.g. a software
+    vulnerability affects at least one OS or application).
     """
     report = ValidationReport()
 
@@ -44,8 +40,7 @@ def validateCardinalities(model) -> ValidationReport:
             relationship_classes.append(rel.__class__)
 
     def counted(rel_cls):
-        names = (rel_cls.__name__,) + tuple(getattr(rel_cls, "cardinality_counts", ()))
-        return [rel for name in names for rel in relationships_by_name.get(name, [])]
+        return relationships_by_name.get(rel_cls.__name__, [])
 
     # Group classes sharing label and source type (one UML association).
     groups = defaultdict(list)

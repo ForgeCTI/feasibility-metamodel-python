@@ -83,18 +83,23 @@ Two refinements follow the metamodel:
 
 * **Subclasses.** A multiplicity declared on a class applies to its subclasses: `Node --hostsResource-->
   Resource` is `1..*` at the node end, so every `Data`, `Code`, or `Asset` must be hosted by a node.
-  Application and OS instances run by a node (`runsApp`, `runsOS`) count as hosted resources.
+  An application or OS instance run by a node (`runsApp`, `runsOS`) is therefore also hosted by it
+  (`hostsResource`).
 * **Associations with several target types.** One association of the paper may be implemented by
   several classes with the same label, e.g. `affects` from `SoftwareVulnerability` to `OS`
   (`affectsOS`) and to `Application` (`affectsApplication`), both `1..*`. Their target multiplicity is
   checked on the union: a software vulnerability must affect at least one OS or application. Likewise,
-  an account must grant access to at least one node or resource.
+  a configuration vulnerability must affect at least one code element or account, and an account must
+  grant access to at least one node or resource.
 
 ## Semantic rules
 
 * **Connection scope.** An `internal` connection has one source and one destination node (`isSource`,
   `isDestination`); an `inbound` connection only a destination (reachability from outside); an
-  `outbound` connection only a source. A connection without scope produces a warning.
+  `outbound` connection only a source. A connection without scope produces a warning, and an error if
+  it has no endpoint node (Section 3.5 of the paper: a connection has at least one endpoint node).
+* **Privilege of a grant.** Each access granted by an account (`grantsAccessTo`) carries a privilege
+  level (attribute `privilege_level`).
 * **Threat-step ordering.** `followedBy` must be acyclic, so that steps can be evaluated in
   topological order (see Section 3.7 of the paper).
 * **Privilege levels.** A level used by `grantsAccessTo` or `requiresPrivilegeLevel` should have a
@@ -145,4 +150,4 @@ report = result.model.validate()
 * `metamodel validate` reports no errors;
 * warnings (isolated entities, connections without scope, levels without rank) have been reviewed;
 * for scenarios derived from CTI, skipped STIX objects have been reviewed and assumptions are
-  documented (e.g. in `case_studies/<case>/notes/`).
+  documented (e.g. in `tutorials/<case>/notes/`).

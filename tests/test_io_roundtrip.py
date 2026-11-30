@@ -29,11 +29,11 @@ def test_roundtrip_preserves_everything(tmp_path, motivating_model, fmt, name):
 
 
 def test_ids_are_preserved(tmp_path, motivating_model):
-    assert motivating_model.has_entity("mx")
+    assert motivating_model.has_entity("ms")
     saveJsonScenario(motivating_model, tmp_path / "s.json")
     loaded = loadJsonScenario(tmp_path / "s.json")
     grant = loaded.get_relationships_by_type("grantsAccessToResource")[0]
-    assert grant.get_attribute("privilege_level").id == "pl-standard"
+    assert grant.get_attribute("privilege_level").id == "pl-user"
 
 
 def test_csv_types_are_coerced(tmp_path, motivating_model):
@@ -41,8 +41,8 @@ def test_csv_types_are_coerced(tmp_path, motivating_model):
     header = (tmp_path / "entities.csv").read_text().splitlines()[0]
     assert header.startswith("id,type,name,description,source")
     loaded = loadCsvDirectory(tmp_path)
-    assert loaded.get_entity("https").number == 443
-    assert loaded.get_entity("pl-standard").rank == 1
+    assert loaded.get_entity("port").number == 443
+    assert loaded.get_entity("pl-user").rank == 1
 
 
 def test_csv_lists_and_booleans(tmp_path):

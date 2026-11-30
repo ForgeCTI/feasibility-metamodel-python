@@ -24,9 +24,6 @@ class BaseRelationship:
       association class ``PrivilegeLevel`` of ``grantsAccessTo``.
     * ``_entity_attributes``: subset of attributes whose value is an entity,
       mapped to the expected entity class.
-    * ``cardinality_counts``: names of other relationship classes whose
-      instances also count towards the cardinalities of this one (e.g. a node
-      that runs an application instance also hosts it).
     """
 
     source_type: type[BaseEntity] | None = None
@@ -36,7 +33,6 @@ class BaseRelationship:
     label: str | None = None
     _domain_attributes: tuple[str, ...] = ()
     _entity_attributes: dict[str, type[BaseEntity]] = {}
-    cardinality_counts: tuple[str, ...] = ()
 
     def __init__(self, source_entity: BaseEntity, target_entity: BaseEntity, **attributes: Any) -> None:
         self._id = str(uuid4())

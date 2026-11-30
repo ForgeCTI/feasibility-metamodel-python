@@ -1,0 +1,9 @@
+# Variant B of the motivating example (Section 3.7 of the paper): the security control
+# protecting the mailbox account is a phishing-resistant MFA, whose type counters T1539; TS2 and TS3 are not feasible.
+name: Motivating example - variant B
+description: The mailbox account is protected by phishing-resistant MFA instead of OTP-based MFA.
+set:
+  sct: {name: Phishing-resistant MFA}
+add:
+  relationships:
+  - {type: counters, source: sct, target: ttp2}

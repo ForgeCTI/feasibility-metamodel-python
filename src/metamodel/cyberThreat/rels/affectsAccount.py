@@ -12,4 +12,4 @@ class affectsAccount(BaseRelationship):
     source_type = ConfigVulnerability
     target_type = Account
     source_cardinality = '0..*'
-    target_cardinality = '0..*'
+    target_cardinality = '1..*'

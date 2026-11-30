@@ -128,14 +128,14 @@ example of the paper:
 
 ```bash
 python examples/01_organization_scenario/main.py
-metamodel validate examples/13_motivating_example/data/scenario.yaml
+metamodel validate case_studies/motivating_example/scenario.yaml
 ```
 
 On Windows PowerShell:
 
 ```powershell
 python examples\01_organization_scenario\main.py
-metamodel validate examples\13_motivating_example\data\scenario.yaml
+metamodel validate examples\motivating_example\data\scenario.yaml
 ```
 
 If the example runs correctly, the package is installed and importable.

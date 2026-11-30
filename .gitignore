@@ -8,3 +8,5 @@ examples/**/output/*
 
 .venv/
 venv/
+# Build metadata
+*.egg-info/

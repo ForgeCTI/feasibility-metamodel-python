@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-MOTIVATING = ROOT / "examples" / "13_motivating_example" / "data" / "scenario.yaml"
+MOTIVATING = ROOT / "case_studies" / "motivating_example" / "scenario.yaml"
 
 
 @pytest.fixture

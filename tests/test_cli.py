@@ -21,7 +21,7 @@ def test_validate_json_and_failure(tmp_path, capsys):
 def test_inspect(capsys):
     assert main(["inspect", str(MOTIVATING), "--json"]) == 0
     summary = json.loads(capsys.readouterr().out)
-    assert summary["entities"] == 34 and summary["entity_types"]["ThreatStep"] == 3
+    assert summary["entities"] == 39 and summary["entity_types"]["ThreatStep"] == 3
 
 
 def test_convert_to_files_and_back(tmp_path, capsys):

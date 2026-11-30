@@ -1,0 +1,28 @@
+# Preconditions of the threat steps of the motivating example (Section 3.7 of the paper, Section S3.4
+# of the supplementary material), as typed graph patterns over the metamodel.
+steps:
+  ts1:
+    ttp: T1566.001
+    variables: {h: HumanVulnerability, u: User, a: Account}
+    edges: [[affects, h, u], [hasAccount, u, a]]
+    negatives: [a, u]
+    inferred: [[exploits, s, h]]
+  ts2:
+    ttp: T1539
+    variables: {u: User, a: Account}
+    edges: [[hasAccount, u, a]]
+    requires: [[ts1, u]]
+    negatives: [a]
+  ts3:
+    ttp: T1114.002
+    variables: {a: Account, r: Resource, m: Node, k: Connection}
+    edges: [[grantsAccessTo, a, r], [hostsResource, m, r], [isDestination, m, k]]
+    constraints: ["k.scope = 'inbound'", "ALL(need IN [(r)-[:requiresPrivilegeLevel]->(l) | l.rank] WHERE ANY(have IN [(a)-[g:grantsAccessTo]->(r) | g.privilege_level_rank] WHERE have >= need))"]
+    requires: [[ts2, a]]
+    negatives: [a, r, m]
+    inferred: [[targetsResource, s, r]]
+
+# Outcomes reported in the paper for the instance and for its variant.
+expected:
+  scenario: {ts1: feasible, ts2: feasible, ts3: feasible}
+  variant: {ts1: feasible, ts2: not feasible, ts3: not feasible}

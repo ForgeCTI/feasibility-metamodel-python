@@ -8,7 +8,7 @@
         <mxCell id="title" value="CTI Feasibility Metamodel | Entity Structure" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Arial;fontSize=30;fontStyle=1;fontColor=#172B40;" vertex="1" parent="1">
           <mxGeometry x="32" y="16" width="2022" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="43 domain entities  /  111 domain attribute declarations  /  3 submodels" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#536477;" vertex="1" parent="1">
+        <mxCell id="subtitle" value="43 domain entities  /  110 domain attribute declarations  /  3 submodels" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#536477;" vertex="1" parent="1">
           <mxGeometry x="32" y="58" width="2022" height="26" as="geometry" />
         </mxCell>
         <mxCell id="note0" value="All domain entities inherit directly or indirectly from BaseEntity (id, type, name, description, source). Common attributes are omitted." style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#536477;" vertex="1" parent="1">
@@ -36,12 +36,12 @@
           <mxGeometry x="904" y="529" width="252" height="32" as="geometry" />
         </mxCell>
         <mxCell id="panel-cyberThreat" value="" style="rounded=1;arcSize=1;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#A45B20;strokeWidth=1.3;connectable=0;" vertex="1" parent="1">
-          <mxGeometry x="1192" y="166" width="862" height="1021" as="geometry" />
+          <mxGeometry x="1192" y="166" width="862" height="1000" as="geometry" />
         </mxCell>
         <mxCell id="panel-title-cyberThreat" value="CyberThreat" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Arial;fontSize=23;fontStyle=1;fontColor=#A45B20;" vertex="1" parent="1">
           <mxGeometry x="1210" y="173" width="826" height="37" as="geometry" />
         </mxCell>
-        <mxCell id="panel-count-cyberThreat" value="16 entities   /   50 attributes" style="text;html=0;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#A45B20;" vertex="1" parent="1">
+        <mxCell id="panel-count-cyberThreat" value="16 entities   /   49 attributes" style="text;html=0;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#A45B20;" vertex="1" parent="1">
           <mxGeometry x="1784" y="176" width="252" height="32" as="geometry" />
         </mxCell>
         <mxCell id="Organization" value="" style="rounded=0;html=0;fillColor=#F4F8FD;strokeColor=#285E96;strokeWidth=1.1;" vertex="1" parent="1">
@@ -456,7 +456,7 @@
           <mxGeometry x="12" y="81" width="242" height="21" as="geometry" />
         </mxCell>
         <mxCell id="ThreatStep" value="" style="rounded=0;html=0;fillColor=#FFF9F2;strokeColor=#A45B20;strokeWidth=1.1;" vertex="1" parent="1">
-          <mxGeometry x="1770" y="370" width="266" height="153" as="geometry" />
+          <mxGeometry x="1770" y="370" width="266" height="132" as="geometry" />
         </mxCell>
         <mxCell id="ThreatStep-header" value="ThreatStep" style="rounded=0;html=0;fillColor=#FCE7D2;strokeColor=#A45B20;fontColor=#172B40;fontFamily=Arial;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;connectable=0;" vertex="1" parent="ThreatStep">
           <mxGeometry x="0" y="0" width="266" height="34" as="geometry" />
@@ -467,17 +467,14 @@
         <mxCell id="ThreatStep-attr-1" value="objective : str" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#172B40;" vertex="1" parent="ThreatStep">
           <mxGeometry x="12" y="60" width="242" height="21" as="geometry" />
         </mxCell>
-        <mxCell id="ThreatStep-attr-2" value="preconditions : list[str]" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#172B40;" vertex="1" parent="ThreatStep">
+        <mxCell id="ThreatStep-attr-2" value="notes : list[str]" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#172B40;" vertex="1" parent="ThreatStep">
           <mxGeometry x="12" y="81" width="242" height="21" as="geometry" />
         </mxCell>
-        <mxCell id="ThreatStep-attr-3" value="postconditions : list[str]" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#172B40;" vertex="1" parent="ThreatStep">
+        <mxCell id="ThreatStep-attr-3" value="join : str" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#172B40;" vertex="1" parent="ThreatStep">
           <mxGeometry x="12" y="102" width="242" height="21" as="geometry" />
         </mxCell>
-        <mxCell id="ThreatStep-attr-4" value="join : str" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;spacing=0;fontFamily=Arial;fontSize=14;fontStyle=0;fontColor=#172B40;" vertex="1" parent="ThreatStep">
-          <mxGeometry x="12" y="123" width="242" height="21" as="geometry" />
-        </mxCell>
         <mxCell id="Campaign" value="" style="rounded=0;html=0;fillColor=#FFF9F2;strokeColor=#A45B20;strokeWidth=1.1;" vertex="1" parent="1">
-          <mxGeometry x="1210" y="537" width="266" height="132" as="geometry" />
+          <mxGeometry x="1210" y="516" width="266" height="132" as="geometry" />
         </mxCell>
         <mxCell id="Campaign-header" value="Campaign" style="rounded=0;html=0;fillColor=#FCE7D2;strokeColor=#A45B20;fontColor=#172B40;fontFamily=Arial;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;connectable=0;" vertex="1" parent="Campaign">
           <mxGeometry x="0" y="0" width="266" height="34" as="geometry" />
@@ -495,7 +492,7 @@
           <mxGeometry x="12" y="102" width="242" height="21" as="geometry" />
         </mxCell>
         <mxCell id="TTP" value="" style="rounded=0;html=0;fillColor=#FFF9F2;strokeColor=#A45B20;strokeWidth=1.1;" vertex="1" parent="1">
-          <mxGeometry x="1490" y="537" width="266" height="132" as="geometry" />
+          <mxGeometry x="1490" y="516" width="266" height="132" as="geometry" />
         </mxCell>
         <mxCell id="TTP-header" value="TTP" style="rounded=0;html=0;fillColor=#FCE7D2;strokeColor=#A45B20;fontColor=#172B40;fontFamily=Arial;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;connectable=0;" vertex="1" parent="TTP">
           <mxGeometry x="0" y="0" width="266" height="34" as="geometry" />
@@ -513,7 +510,7 @@
           <mxGeometry x="12" y="102" width="242" height="21" as="geometry" />
         </mxCell>
         <mxCell id="Indicator" value="" style="rounded=0;html=0;fillColor=#FFF9F2;strokeColor=#A45B20;strokeWidth=1.1;" vertex="1" parent="1">
-          <mxGeometry x="1770" y="537" width="266" height="153" as="geometry" />
+          <mxGeometry x="1770" y="516" width="266" height="153" as="geometry" />
         </mxCell>
         <mxCell id="Indicator-header" value="Indicator" style="rounded=0;html=0;fillColor=#FCE7D2;strokeColor=#A45B20;fontColor=#172B40;fontFamily=Arial;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;connectable=0;" vertex="1" parent="Indicator">
           <mxGeometry x="0" y="0" width="266" height="34" as="geometry" />
@@ -534,7 +531,7 @@
           <mxGeometry x="12" y="123" width="242" height="21" as="geometry" />
         </mxCell>
         <mxCell id="Vulnerability" value="" style="rounded=0;html=0;fillColor=#FFF9F2;strokeColor=#A45B20;strokeWidth=1.1;" vertex="1" parent="1">
-          <mxGeometry x="1490" y="882" width="266" height="111" as="geometry" />
+          <mxGeometry x="1490" y="861" width="266" height="111" as="geometry" />
         </mxCell>
         <mxCell id="Vulnerability-header" value="Vulnerability" style="rounded=0;html=0;fillColor=#FCE7D2;strokeColor=#A45B20;fontColor=#172B40;fontFamily=Arial;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;connectable=0;" vertex="1" parent="Vulnerability">
           <mxGeometry x="0" y="0" width="266" height="34" as="geometry" />
@@ -549,7 +546,7 @@
           <mxGeometry x="12" y="81" width="242" height="21" as="geometry" />
         </mxCell>
         <mxCell id="SoftwareVulnerability" value="" style="rounded=0;html=0;fillColor=#FFF9F2;strokeColor=#A45B20;strokeWidth=1.1;" vertex="1" parent="1">
-          <mxGeometry x="1210" y="1058" width="266" height="111" as="geometry" />
+          <mxGeometry x="1210" y="1037" width="266" height="111" as="geometry" />
         </mxCell>
         <mxCell id="SoftwareVulnerability-header" value="SoftwareVulnerability" style="rounded=0;html=0;fillColor=#FCE7D2;strokeColor=#A45B20;fontColor=#172B40;fontFamily=Arial;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;connectable=0;" vertex="1" parent="SoftwareVulnerability">
           <mxGeometry x="0" y="0" width="266" height="34" as="geometry" />
@@ -564,7 +561,7 @@
           <mxGeometry x="12" y="81" width="242" height="21" as="geometry" />
         </mxCell>
         <mxCell id="ConfigVulnerability" value="" style="rounded=0;html=0;fillColor=#FFF9F2;strokeColor=#A45B20;strokeWidth=1.1;" vertex="1" parent="1">
-          <mxGeometry x="1490" y="1058" width="266" height="90" as="geometry" />
+          <mxGeometry x="1490" y="1037" width="266" height="90" as="geometry" />
         </mxCell>
         <mxCell id="ConfigVulnerability-header" value="ConfigVulnerability" style="rounded=0;html=0;fillColor=#FCE7D2;strokeColor=#A45B20;fontColor=#172B40;fontFamily=Arial;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;connectable=0;" vertex="1" parent="ConfigVulnerability">
           <mxGeometry x="0" y="0" width="266" height="34" as="geometry" />
@@ -576,7 +573,7 @@
           <mxGeometry x="12" y="60" width="242" height="21" as="geometry" />
         </mxCell>
         <mxCell id="HumanVulnerability" value="" style="rounded=0;html=0;fillColor=#FFF9F2;strokeColor=#A45B20;strokeWidth=1.1;" vertex="1" parent="1">
-          <mxGeometry x="1770" y="1058" width="266" height="69" as="geometry" />
+          <mxGeometry x="1770" y="1037" width="266" height="69" as="geometry" />
         </mxCell>
         <mxCell id="HumanVulnerability-header" value="HumanVulnerability" style="rounded=0;html=0;fillColor=#FCE7D2;strokeColor=#A45B20;fontColor=#172B40;fontFamily=Arial;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;connectable=0;" vertex="1" parent="HumanVulnerability">
           <mxGeometry x="0" y="0" width="266" height="34" as="geometry" />
@@ -585,7 +582,7 @@
           <mxGeometry x="12" y="39" width="242" height="21" as="geometry" />
         </mxCell>
         <mxCell id="AttackTool" value="" style="rounded=0;html=0;fillColor=#FFF9F2;strokeColor=#A45B20;strokeWidth=1.1;" vertex="1" parent="1">
-          <mxGeometry x="1210" y="704" width="266" height="111" as="geometry" />
+          <mxGeometry x="1210" y="683" width="266" height="111" as="geometry" />
         </mxCell>
         <mxCell id="AttackTool-header" value="AttackTool" style="rounded=0;html=0;fillColor=#FCE7D2;strokeColor=#A45B20;fontColor=#172B40;fontFamily=Arial;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;connectable=0;" vertex="1" parent="AttackTool">
           <mxGeometry x="0" y="0" width="266" height="34" as="geometry" />
@@ -600,7 +597,7 @@
           <mxGeometry x="12" y="81" width="242" height="21" as="geometry" />
         </mxCell>
         <mxCell id="AttackToolInstance" value="" style="rounded=0;html=0;fillColor=#FFF9F2;strokeColor=#A45B20;strokeWidth=1.1;" vertex="1" parent="1">
-          <mxGeometry x="1490" y="704" width="266" height="132" as="geometry" />
+          <mxGeometry x="1490" y="683" width="266" height="132" as="geometry" />
         </mxCell>
         <mxCell id="AttackToolInstance-header" value="AttackToolInstance" style="rounded=0;html=0;fillColor=#FCE7D2;strokeColor=#A45B20;fontColor=#172B40;fontFamily=Arial;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;connectable=0;" vertex="1" parent="AttackToolInstance">
           <mxGeometry x="0" y="0" width="266" height="34" as="geometry" />
@@ -618,7 +615,7 @@
           <mxGeometry x="12" y="102" width="242" height="21" as="geometry" />
         </mxCell>
         <mxCell id="AttackToolConfiguration" value="" style="rounded=0;html=0;fillColor=#FFF9F2;strokeColor=#A45B20;strokeWidth=1.1;" vertex="1" parent="1">
-          <mxGeometry x="1770" y="704" width="266" height="132" as="geometry" />
+          <mxGeometry x="1770" y="683" width="266" height="132" as="geometry" />
         </mxCell>
         <mxCell id="AttackToolConfiguration-header" value="AttackToolConfiguration" style="rounded=0;html=0;fillColor=#FCE7D2;strokeColor=#A45B20;fontColor=#172B40;fontFamily=Arial;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;connectable=0;" vertex="1" parent="AttackToolConfiguration">
           <mxGeometry x="0" y="0" width="266" height="34" as="geometry" />
@@ -678,24 +675,24 @@
         <mxCell id="inherits-SoftwareVulnerability" edge="1" parent="1" source="SoftwareVulnerability" target="Vulnerability" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=0;endSize=12;strokeColor=#172B40;strokeWidth=1.45;exitX=0.5;exitY=0;entryX=0.5;entryY=1;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1343.0" y="1030" />
-              <mxPoint x="1623.0" y="1030" />
+              <mxPoint x="1343.0" y="1009" />
+              <mxPoint x="1623.0" y="1009" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="inherits-ConfigVulnerability" edge="1" parent="1" source="ConfigVulnerability" target="Vulnerability" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=0;endSize=12;strokeColor=#172B40;strokeWidth=1.45;exitX=0.5;exitY=0;entryX=0.5;entryY=1;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1623.0" y="1030" />
-              <mxPoint x="1623.0" y="1030" />
+              <mxPoint x="1623.0" y="1009" />
+              <mxPoint x="1623.0" y="1009" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="inherits-HumanVulnerability" edge="1" parent="1" source="HumanVulnerability" target="Vulnerability" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=0;endArrow=block;endFill=0;endSize=12;strokeColor=#172B40;strokeWidth=1.45;exitX=0.5;exitY=0;entryX=0.5;entryY=1;">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1903.0" y="1030" />
-              <mxPoint x="1623.0" y="1030" />
+              <mxPoint x="1903.0" y="1009" />
+              <mxPoint x="1623.0" y="1009" />
             </Array>
           </mxGeometry>
         </mxCell>

@@ -15,7 +15,7 @@ The examples on this page use the motivating example of the paper:
 ```python
 from metamodel.io import loadModel
 
-model = loadModel("examples/13_motivating_example/data/scenario.yaml")
+model = loadModel("case_studies/motivating_example/scenario.yaml")
 ```
 
 ```python

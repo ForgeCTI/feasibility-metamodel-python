@@ -73,7 +73,7 @@ class per target type; their target multiplicity is validated on the union of th
 | `runsApp` | `Node` [1] → [0..*] `ApplicationInstance` | `runsApp` | — |
 | `runs` | `Node` [0..1] → [0..*] `Node` | `runs` | — |
 | `hostsResource` | `Node` [1..*] → [1..*] `Resource` | `hostsResource` | — |
-| `exposesPort` | `Node` [1] → [0..*] `Port` | `exposesPort` | — |
+| `exposesPort` | `Node` [0..1] → [0..*] `Port` | `exposesPort` | — |
 | `isSource` | `Node` [0..1] → [0..*] `Connection` | `isSource` | — |
 | `isDestination` | `Node` [0..1] → [0..*] `Connection` | `isDestination` | — |
 | `hasDestinationPort` | `Connection` [0..*] → [1] `Port` | `hasDestinationPort` | — |
@@ -82,7 +82,7 @@ class per target type; their target multiplicity is validated on the union of th
 | `instanceOf` | `OSInstance` [0..*] → [1] `OS` | `osInstanceOf` | — |
 | `hasUserType` | `User` [0..*] → [1] `UserType` | `hasUserType` | — |
 | `hasAccount` | `User` [1] → [0..*] `Account` | `hasAccount` | — |
-| `grantsAccessTo` | `Account` [0..*] → [0..*] `Node` | `grantsAccessToNode` | `privilege_level`: PrivilegeLevel |
+| `grantsAccessTo` | `Account` [0..*] → [1..*] `Node` | `grantsAccessToNode` | `privilege_level`: PrivilegeLevel |
 | `grantsAccessTo` | `Account` [0..*] → [1..*] `Resource` | `grantsAccessToResource` | `privilege_level`: PrivilegeLevel |
 | `requiresPrivilegeLevel` | `Resource` [0..*] → [0..1] `PrivilegeLevel` | `requiresPrivilegeLevel` | — |
 | `hasDataType` | `Data` [0..*] → [1] `DataType` | `hasDataType` | — |
@@ -105,7 +105,7 @@ class per target type; their target multiplicity is validated on the union of th
 | `AdversaryType` | — | a-priori, generic | `category`: str | Represents the AdversaryType entity from the metamodel. |
 | `Expertise` | — | a-posteriori | `level`: str, `domain`: str | Represents the Expertise entity from the metamodel. |
 | `Threat` | — | a-posteriori | `objective`: str, `first_seen`: str, `last_seen`: str | Represents the Threat entity from the metamodel. |
-| `ThreatStep` | — | a-posteriori | `phase`: str, `objective`: str, `preconditions`: list, `postconditions`: list, `join`: str | Represents the ThreatStep entity from the metamodel. |
+| `ThreatStep` | — | a-posteriori | `phase`: str, `objective`: str, `notes`: list, `join`: str | Atomic action of a threat: the implementation of a TTP by a specific threat actor. |
 | `Campaign` | — | a-posteriori | `first_seen`: str, `last_seen`: str, `status`: str, `objective`: str | Represents the Campaign entity from the metamodel. |
 | `TTP` | — | a-priori, generic | `external_id`: str, `tactic`: str, `technique`: str, `subtechnique`: str | Represents the TTP entity from the metamodel. |
 | `Indicator` | — | a-posteriori | `indicator_type`: str, `value`: str, `pattern`: str, `valid_from`: str, `valid_until`: str | Represents the Indicator entity from the metamodel. |
@@ -121,7 +121,7 @@ class per target type; their target multiplicity is validated on the union of th
 
 | Label | Source [mult.] → [mult.] Target | Class | Attributes |
 |---|---|---|---|
-| `initiates` | `ThreatActor` [1] → [1..*] `Threat` | `initiates` | — |
+| `initiates` | `ThreatActor` [1] → [0..*] `Threat` | `initiates` | — |
 | `relatedTo` | `ThreatActor` [1..*] → [0..*] `Adversary` | `relatedTo` | — |
 | `hasExpertise` | `ThreatActor` [0..*] → [0..1] `Expertise` | `hasExpertise` | — |
 | `alias` | `ThreatActor` [0..*] → [0..*] `ThreatActor` | `aliasOf` | — |
@@ -147,8 +147,8 @@ class per target type; their target multiplicity is validated on the union of th
 | `requires` | `AttackTool` [0..*] → [0..*] `AttackToolConfiguration` | `requiresConfig` | — |
 | `requiresExpertise` | `AttackTool` [0..*] → [0..1] `Expertise` | `requiresExpertise` | — |
 | `affects` | `HumanVulnerability` [0..*] → [1..*] `User` | `affectsUser` | — |
-| `affects` | `ConfigVulnerability` [0..*] → [0..*] `Code` | `affectsCode` | — |
-| `affects` | `ConfigVulnerability` [0..*] → [0..*] `Account` | `affectsAccount` | — |
+| `affects` | `ConfigVulnerability` [0..*] → [1..*] `Code` | `affectsCode` | — |
+| `affects` | `ConfigVulnerability` [0..*] → [1..*] `Account` | `affectsAccount` | — |
 | `affects` | `SoftwareVulnerability` [0..*] → [1..*] `OS` | `affectsOS` | — |
 | `affects` | `SoftwareVulnerability` [0..*] → [1..*] `Application` | `affectsApplication` | — |
 

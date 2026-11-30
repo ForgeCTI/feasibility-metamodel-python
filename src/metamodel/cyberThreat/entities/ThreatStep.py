@@ -5,13 +5,15 @@ from metamodel.core.ValidationUtils import require_allowed, require_optional_lis
 
 
 class ThreatStep(BaseEntity):
-    """Represents the ThreatStep entity from the metamodel."""
+    """Atomic action of a threat: the implementation of a TTP by a specific threat actor.
 
-    _domain_attributes = (
-        'phase',
-        'objective',
-        'preconditions',
-        'postconditions', 'join')
+    The precondition of a step is not stored on the step: it is the graph pattern of the
+    TTP the step implements, evaluated over the instance (Section 3.7 of the paper), and
+    the progress of the adversary follows from the feasible steps and their matches.
+    ``notes`` keeps free-text remarks, e.g. the informal precondition reported by CTI.
+    """
+
+    _domain_attributes = ('phase', 'objective', 'notes', 'join')
     knowledge_class = 'posteriori'
 
     def __init__(
@@ -20,21 +22,18 @@ class ThreatStep(BaseEntity):
         description: str | None = None,
         phase: str | None = None,
         objective: str | None = None,
-        preconditions: list[str] | None = None,
-        postconditions: list[str] | None = None,
+        notes: list[str] | None = None,
         join: str = 'AND',
         source: str | None = None,
     ) -> None:
         super().__init__(name=name, description=description, source=source)
         self._phase: str | None
         self._objective: str | None
-        self._preconditions: list[str]
-        self._postconditions: list[str]
+        self._notes: list[str]
+        self._join: str
         self.phase = phase
         self.objective = objective
-        self.preconditions = preconditions
-        self.postconditions = postconditions
-        self._join: str
+        self.notes = notes
         self.join = join
 
     @property
@@ -54,23 +53,16 @@ class ThreatStep(BaseEntity):
         self._objective = require_optional_str(value, "objective")
 
     @property
-    def preconditions(self) -> list[str]:
-        return list(self._preconditions)
+    def notes(self) -> list[str]:
+        return list(self._notes)
 
-    @preconditions.setter
-    def preconditions(self, value: list[str] | None) -> None:
-        self._preconditions = require_optional_list_str(value, "preconditions")
-
-    @property
-    def postconditions(self) -> list[str]:
-        return list(self._postconditions)
-
-    @postconditions.setter
-    def postconditions(self, value: list[str] | None) -> None:
-        self._postconditions = require_optional_list_str(value, "postconditions")
+    @notes.setter
+    def notes(self, value: list[str] | None) -> None:
+        self._notes = require_optional_list_str(value, "notes")
 
     @property
     def join(self) -> str:
+        """How the outcomes of several predecessors are combined: ``AND`` (default) or ``OR``."""
         return self._join
 
     @join.setter

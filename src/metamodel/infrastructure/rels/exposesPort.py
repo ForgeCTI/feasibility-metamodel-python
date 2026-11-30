@@ -11,5 +11,5 @@ class exposesPort(BaseRelationship):
     label = 'exposesPort'
     source_type = Node
     target_type = Port
-    source_cardinality = '1'
+    source_cardinality = '0..1'
     target_cardinality = '0..*'

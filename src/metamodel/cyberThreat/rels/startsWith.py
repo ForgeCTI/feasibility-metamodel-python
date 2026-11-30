@@ -6,9 +6,7 @@ from metamodel.cyberThreat.entities.ThreatStep import ThreatStep
 
 
 class startsWith(BaseRelationship):
-    """Threat --startsWith--> ThreatStep.
-
-    Paper figure: 1 at the Threat end, which would make every step a first step; relaxed to 0..* (a step may start several threats)."""
+    """Threat --startsWith--> ThreatStep."""
 
     label = 'startsWith'
     source_type = Threat

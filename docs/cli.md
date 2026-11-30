@@ -30,10 +30,17 @@ and the global `--traceback` shows the full error. Errors are printed as `error:
 
 Entity and relationship ids are preserved by every format, so conversions can be chained.
 
+Every command that reads a scenario accepts `--variant FILE`, which applies a [variant](io.md#variants) to a JSON or
+YAML scenario before the command runs:
+
+```bash
+metamodel validate case_studies/cs1/scenario.yaml --variant case_studies/cs1/variant.yaml
+```
+
 ## `validate`
 
 ```bash
-metamodel validate examples/13_motivating_example/data/scenario.yaml
+metamodel validate case_studies/motivating_example/scenario.yaml
 # Valid: True (0 error(s), 0 warning(s))
 metamodel validate scenario.json --json      # machine-readable report
 metamodel validate scenario.json --strict    # warnings make the command fail
@@ -84,7 +91,7 @@ metamodel neo4j import -o back.json
 ```yaml
 - name: Validate scenarios
   run: |
-    for f in case_studies/*/scenario.yaml examples/13_motivating_example/data/scenario.yaml; do
+    for f in tutorials/*/scenario.yaml case_studies/motivating_example/scenario.yaml; do
       metamodel validate "$f" || exit 1
     done
 ```

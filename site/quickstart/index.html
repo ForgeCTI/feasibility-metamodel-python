@@ -1,0 +1,1170 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Python package providing a CTI Metamodel to represent organization, infrastructure, and cyber-threat entities and relationships.">
+      
+      
+      
+      
+        <link rel="prev" href="../installation/">
+      
+      
+        <link rel="next" href="../metamodel/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Quickstart - CTI Feasibility Metamodel</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#quickstart" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="CTI Feasibility Metamodel" class="md-header__button md-logo" aria-label="CTI Feasibility Metamodel" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            CTI Feasibility Metamodel
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Quickstart
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="CTI Feasibility Metamodel" class="md-nav__button md-logo" aria-label="CTI Feasibility Metamodel" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    CTI Feasibility Metamodel
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#scenario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scenario
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#organization-and-infrastructure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Organization and infrastructure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cyber-threat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cyber threat
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#save-and-load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Save and load
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#export-to-graph-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Export to graph tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command line
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metamodel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metamodel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schema reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../taxonomies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taxonomies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../io/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I/O
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adapters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adapters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../feasibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feasibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/organization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/infrastructure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Infrastructure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/cyberThreat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cyber Threat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#scenario" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scenario
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#organization-and-infrastructure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Organization and infrastructure
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cyber-threat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cyber threat
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#save-and-load" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Save and load
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#export-to-graph-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Export to graph tools
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#command-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Command line
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#next-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Next steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="quickstart">Quickstart</h1>
+<p>This page builds a small scenario in Python, validates it, saves it in several formats, and exports it
+to graph tools. It is a reduced version of the motivating example of the paper (credential phishing
+against a mailbox); the full version is <code>case_studies/motivating_example/scenario.yaml</code>.</p>
+<p>Install the package with the optional dependencies used below:</p>
+<pre><code class="language-bash">pip install -e &quot;.[yaml,networkx]&quot;
+</code></pre>
+<h2 id="scenario">Scenario</h2>
+<p>A defence organization runs a mail server reachable from the Internet over HTTPS. An employee has a
+cloud mailbox account with standard privileges on the mailbox emails, whose confidentiality is a
+business requirement. A threat actor's campaign phishes the employee (TS1), steals the session
+cookie (TS2), and collects the emails (TS3).</p>
+<h2 id="organization-and-infrastructure">Organization and infrastructure</h2>
+<pre><code class="language-python">from metamodel.core.Model import Model
+
+from metamodel.organization.entities.Organization import Organization
+from metamodel.organization.entities.Sector import Sector
+from metamodel.organization.entities.HomeCountry import HomeCountry
+from metamodel.organization.entities.BusinessRequirement import BusinessRequirement
+from metamodel.organization.entities.AssetSecurityRequirement import AssetSecurityRequirement
+from metamodel.organization.entities.SecurityRequirement import SecurityRequirement
+from metamodel.organization.entities.Asset import Asset
+from metamodel.organization.rels.operatesIn import operatesIn
+from metamodel.organization.rels.basedIn import basedIn
+from metamodel.organization.rels.hasBusinessRequirement import hasBusinessRequirement
+from metamodel.organization.rels.drivesSecurityRequirement import drivesSecurityRequirement
+from metamodel.organization.rels.hasSecurityRequirement import hasSecurityRequirement
+from metamodel.organization.rels.implementsRequirement import implementsRequirement
+
+from metamodel.infrastructure.entities.Infrastructure import Infrastructure
+from metamodel.infrastructure.entities.Node import Node
+from metamodel.infrastructure.entities.NodeType import NodeType
+from metamodel.infrastructure.entities.Port import Port
+from metamodel.infrastructure.entities.Connection import Connection
+from metamodel.infrastructure.entities.User import User
+from metamodel.infrastructure.entities.UserType import UserType
+from metamodel.infrastructure.entities.Account import Account
+from metamodel.infrastructure.entities.PrivilegeLevel import PrivilegeLevel
+from metamodel.infrastructure.rels.manages import manages
+from metamodel.infrastructure.rels.madeBy import madeBy
+from metamodel.infrastructure.rels.usedBy import usedBy
+from metamodel.infrastructure.rels.hasNodeType import hasNodeType
+from metamodel.infrastructure.rels.hostsResource import hostsResource
+from metamodel.infrastructure.rels.exposesPort import exposesPort
+from metamodel.infrastructure.rels.isDestination import isDestination
+from metamodel.infrastructure.rels.hasDestinationPort import hasDestinationPort
+from metamodel.infrastructure.rels.hasUserType import hasUserType
+from metamodel.infrastructure.rels.hasAccount import hasAccount
+from metamodel.infrastructure.rels.grantsAccessToResource import grantsAccessToResource
+
+model = Model()
+model.metadata[&quot;name&quot;] = &quot;Quickstart scenario&quot;
+
+# Organization
+org = model.add(Organization(name=&quot;Defence organization&quot;))
+model.add(operatesIn(org, model.add(Sector(name=&quot;Defence&quot;))))
+model.add(basedIn(org, model.add(HomeCountry(name=&quot;United Kingdom&quot;))))
+requirement = model.add(BusinessRequirement(name=&quot;Confidentiality of mission emails&quot;))
+model.add(hasBusinessRequirement(org, requirement))
+
+# The emails are an Asset, i.e. a Resource with an asset security requirement.
+emails = model.add(Asset(name=&quot;Mailbox emails&quot;))
+asr = model.add(AssetSecurityRequirement(name=&quot;Confidentiality of mailbox emails&quot;))
+model.add(drivesSecurityRequirement(requirement, asr))
+model.add(hasSecurityRequirement(emails, asr))
+model.add(implementsRequirement(asr, model.add(SecurityRequirement(name=&quot;Confidentiality&quot;))))
+
+# Infrastructure: a mail server reachable from the Internet on 443/tcp.
+infra = model.add(Infrastructure(name=&quot;Corporate infrastructure&quot;))
+model.add(manages(org, infra))
+mx = model.add(Node(name=&quot;Mail server&quot;, hostname=&quot;mx1&quot;))
+model.add(madeBy(infra, mx))
+model.add(hasNodeType(mx, model.add(NodeType(name=&quot;Server&quot;))))
+model.add(hostsResource(mx, emails))
+https = model.add(Port(name=&quot;HTTPS&quot;, number=443, protocol=&quot;tcp&quot;))
+model.add(exposesPort(mx, https))
+inbound = model.add(Connection(name=&quot;Inbound HTTPS&quot;, scope=&quot;inbound&quot;))  # destination only
+model.add(isDestination(mx, inbound))
+model.add(hasDestinationPort(inbound, https))
+
+# A user, her account, and the privilege level the account grants on the emails.
+victim = model.add(User(name=&quot;Victim user&quot;))
+model.add(usedBy(infra, victim))
+model.add(hasUserType(victim, model.add(UserType(name=&quot;Employee&quot;))))
+account = model.add(Account(name=&quot;Mailbox account&quot;, kind=&quot;cloud&quot;))
+model.add(hasAccount(victim, account))
+standard = model.add(PrivilegeLevel(name=&quot;Standard user&quot;, rank=1))
+model.add(grantsAccessToResource(account, emails, privilege_level=standard))
+</code></pre>
+<p>Relationship classes check their endpoint types when they are created, so <code>operatesIn(mx, org)</code> raises
+a <code>TypeError</code>. <code>grantsAccessTo</code> carries the privilege level of the grant (the association class
+<code>PrivilegeLevel</code> of the metamodel); the level must be added to the model before the grant.</p>
+<h2 id="cyber-threat">Cyber threat</h2>
+<pre><code class="language-python">from metamodel.cyberThreat.entities.ThreatActor import ThreatActor
+from metamodel.cyberThreat.entities.Threat import Threat
+from metamodel.cyberThreat.entities.ThreatStep import ThreatStep
+from metamodel.cyberThreat.entities.TTP import TTP
+from metamodel.cyberThreat.entities.HumanVulnerability import HumanVulnerability
+from metamodel.cyberThreat.rels.initiates import initiates
+from metamodel.cyberThreat.rels.startsWith import startsWith
+from metamodel.cyberThreat.rels.followedBy import followedBy
+from metamodel.cyberThreat.rels.implementsTTP import implementsTTP
+from metamodel.cyberThreat.rels.affectsUser import affectsUser
+from metamodel.cyberThreat.rels.exploits import exploits
+from metamodel.cyberThreat.rels.targetsResource import targetsResource
+from metamodel.cyberThreat.rels.compromises import compromises
+
+actor = model.add(ThreatActor(name=&quot;Star Blizzard&quot;))
+threat = model.add(Threat(name=&quot;Credential phishing and mailbox exfiltration&quot;))
+model.add(initiates(actor, threat))
+
+steps = []
+for name, technique, technique_name in [
+    (&quot;TS1: phishing link&quot;, &quot;T1566.001&quot;, &quot;Spearphishing Attachment&quot;),
+    (&quot;TS2: steal session cookie&quot;, &quot;T1539&quot;, &quot;Steal Web Session Cookie&quot;),
+    (&quot;TS3: collect emails&quot;, &quot;T1114.002&quot;, &quot;Remote Email Collection&quot;),
+]:
+    step = model.add(ThreatStep(name=name))            # join=&quot;AND&quot; by default
+    model.add(implementsTTP(step, model.add(TTP(name=technique_name, external_id=technique))))
+    if steps:
+        model.add(followedBy(steps[-1], step))
+    steps.append(step)
+model.add(startsWith(threat, steps[0]))
+
+# A-posteriori knowledge: an observed weakness and the edges inferred by the evaluation.
+susceptibility = model.add(HumanVulnerability(name=&quot;Phishing susceptibility&quot;))
+model.add(affectsUser(susceptibility, victim))
+model.add(exploits(steps[0], susceptibility))
+model.add(targetsResource(steps[2], emails))
+model.add(compromises(steps[2], asr))
+</code></pre>
+<h2 id="validate">Validate</h2>
+<pre><code class="language-python">report = model.validate()
+for message in report.messages:
+    print(f&quot;[{message.severity}] {message.validator}: {message.message}&quot;)
+print(&quot;Valid:&quot;, report.is_valid)
+assert report.is_valid
+</code></pre>
+<p>Validation checks references, endpoint types, multiplicities, and the rules described in
+<a href="../validation/">Validation</a>. Each entity also knows its knowledge class:</p>
+<pre><code class="language-python">print(account.knowledge_class, standard.knowledge_class, steps[0].knowledge_class)
+# system concept posteriori
+</code></pre>
+<h2 id="save-and-load">Save and load</h2>
+<pre><code class="language-python">import tempfile
+from pathlib import Path
+
+from metamodel.io import loadModel, saveModel
+
+folder = Path(tempfile.mkdtemp())
+saveModel(model, folder / &quot;scenario.yaml&quot;)
+saveModel(model, folder / &quot;scenario.json&quot;)
+saveModel(model, folder / &quot;scenario_csv&quot;, &quot;csv&quot;)     # entities.csv + relationships.csv
+
+loaded = loadModel(folder / &quot;scenario.yaml&quot;)
+assert loaded.get_entity(account.id).name == &quot;Mailbox account&quot;   # ids are preserved
+assert len(loaded.relationships) == len(model.relationships)
+</code></pre>
+<p>In scenario files, relationships can be written with the metamodel label instead of the class name:</p>
+<pre><code class="language-yaml">relationships:
+  - {type: grantsAccessTo, source: macc, target: emails, privilege_level: pl-user}
+</code></pre>
+<p>See <a href="../io/">I/O</a> for the format.</p>
+<h2 id="export-to-graph-tools">Export to graph tools</h2>
+<pre><code class="language-python">from metamodel.adapters import toNetworkx, toCypherScript
+
+graph = toNetworkx(model)
+resources = [d[&quot;name&quot;] for _, d in graph.nodes(data=True) if &quot;Resource&quot; in d[&quot;labels&quot;]]
+print(resources)                                    # ['Mailbox emails']
+
+cypher = toCypherScript(model)                      # load with cypher-shell or Neo4j Browser
+print(cypher.splitlines()[1])
+</code></pre>
+<p>With a running Neo4j server, <code>exportToNeo4j(model, uri, user, password)</code> writes the model directly;
+see <a href="../adapters/">Adapters</a>.</p>
+<h2 id="command-line">Command line</h2>
+<p>The same steps are available from the terminal:</p>
+<pre><code class="language-bash">metamodel validate case_studies/motivating_example/scenario.yaml
+metamodel inspect case_studies/motivating_example/scenario.yaml
+metamodel convert case_studies/motivating_example/scenario.yaml -o scenario.graphml
+metamodel schema grantsAccessTo
+</code></pre>
+<p>See <a href="../cli/">CLI</a>.</p>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li><a href="../metamodel/">Metamodel</a> and the <a href="../schema/">schema reference</a> for every entity, relationship, and multiplicity;</li>
+<li><a href="../validation/">Validation</a> for what is checked;</li>
+<li><code>case_studies/motivating_example</code> for the full scenario and its variant with phishing-resistant MFA.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

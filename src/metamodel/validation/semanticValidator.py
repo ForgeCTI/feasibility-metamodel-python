@@ -12,10 +12,11 @@ _SCOPE_ENDPOINTS = {
 
 
 def validateSemantics(model) -> ValidationReport:
-    """Check connection scopes, acyclic threat-step ordering, and privilege levels.
+    """Check connection endpoints and scopes, acyclic threat-step ordering, and privilege levels.
 
-    * a connection with scope ``internal`` has one source and one destination node,
-      ``inbound`` only a destination, ``outbound`` only a source;
+    * a connection has at least one endpoint node; with scope ``internal`` it has one
+      source and one destination node, ``inbound`` only a destination, ``outbound`` only a source;
+    * each access granted by an account (``grantsAccessTo``) carries a privilege level;
     * ``followedBy`` is acyclic, so threat steps can be evaluated in topological order;
     * a privilege level used by ``grantsAccessTo`` or ``requiresPrivilegeLevel``
       should have a ``rank``, otherwise grants cannot be compared (warning).
@@ -37,13 +38,23 @@ def validateSemantics(model) -> ValidationReport:
             if referenced.type == "PrivilegeLevel":
                 used_levels[referenced.id] = referenced
 
+    for rel in model.relationships:
+        if rel.type == "grantsAccessTo" and rel.get_attribute("privilege_level") is None:
+            report.add_error(
+                "semanticValidator",
+                f"grantsAccessTo from Account {rel.source_entity.name!r} to {rel.target_entity.name!r} "
+                "has no privilege level.",
+            )
+
     for connection in model.get_entities_by_type("Connection"):
         scope = getattr(connection, "scope", None)
+        actual = (sources.get(connection.id, 0), destinations.get(connection.id, 0))
         if scope is None:
             report.add_warning("semanticValidator", f"Connection {connection.name!r} has no scope.")
+            if actual == (0, 0):
+                report.add_error("semanticValidator", f"Connection {connection.name!r} has no endpoint node.")
             continue
         expected = _SCOPE_ENDPOINTS[scope]
-        actual = (sources.get(connection.id, 0), destinations.get(connection.id, 0))
         if actual != expected:
             report.add_error(
                 "semanticValidator",

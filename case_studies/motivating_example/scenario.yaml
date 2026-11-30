@@ -1,0 +1,100 @@
+# Motivating example of the paper: instance of the metamodel,
+# generated from the instance figures of the supplementary material. Attribute values are those stated
+# in the paper (figure labels and constraints of the formal patterns).
+metadata:
+  name: "Motivating example: Star Blizzard credential phishing (variant A)"
+  description: "Motivating example of the paper: spear-phishing with a malicious link, theft of the session cookie, exfiltration of inbox emails."
+  completeness: [Account, hasAccount]
+
+entities:
+- {id: pl-user, type: PrivilegeLevel, name: User, rank: 1}
+- {id: org, type: Organization, name: OurOrg}
+- {id: uk, type: HomeCountry, name: United Kingdom}
+- {id: nato, type: InternationalBody, name: NATO, acronym: NATO}
+- {id: sector, type: Sector, name: Defence}
+- {id: br, type: BusinessRequirement, name: Mission content not disclosed}
+- {id: asr, type: AssetSecurityRequirement, name: Confidentiality of emails}
+- {id: conf, type: SecurityRequirement, name: Confidentiality}
+- {id: infra, type: Infrastructure, name: Prod. infrastructure}
+- {id: user, type: User, name: Victim user}
+- {id: ws, type: Node, name: Workstation}
+- {id: ms, type: Node, name: Mail server}
+- {id: conn, type: Connection, name: "Internet -> MS", scope: inbound}
+- {id: msvc, type: ApplicationInstance, name: Mail service}
+- {id: macc, type: Account, name: Mailbox account}
+- {id: sc, type: SecurityControl, name: MFA on mailbox account}
+- {id: sct, type: SecurityControlType, name: OTP-based MFA}
+- {id: port, type: Port, name: "443/TCP", number: 443, protocol: tcp}
+- {id: client, type: ApplicationInstance, name: Mail client}
+- {id: app, type: Application, name: Thunderbird}
+- {id: emails, type: Asset, name: Mailbox emails and attachments}
+- {id: wst, type: NodeType, name: Workstation}
+- {id: srv, type: NodeType, name: Mail server}
+- {id: ut, type: UserType, name: Employee}
+- {id: mapp, type: Application, name: Mail server software}
+- {id: hv, type: HumanVulnerability, name: Phishing susceptibility}
+- {id: actor, type: ThreatActor, name: Star Blizzard}
+- {id: camp, type: Campaign, name: Spear-phishing vs. NATO members}
+- {id: threat, type: Threat, name: Credential phishing and mail theft}
+- {id: ts1, type: ThreatStep, name: PDF with malicious link}
+- {id: ts2, type: ThreatStep, name: Steal session cookie}
+- {id: ts3, type: ThreatStep, name: Exfiltrate inbox emails}
+- {id: ttp1, type: TTP, name: T1566.001, external_id: T1566.001}
+- {id: ttp2, type: TTP, name: T1539, external_id: T1539}
+- {id: ttp3, type: TTP, name: T1114.002, external_id: T1114.002}
+- {id: egi, type: AttackToolInstance, name: EvilGinx deployment}
+- {id: tool, type: AttackTool, name: EvilGinx}
+- {id: cfg, type: AttackToolConfiguration, name: "Phishing domain, phishlet"}
+- {id: ind, type: Indicator, name: nato-briefing-auth.example}
+
+relationships:
+- {type: basedIn, source: org, target: uk}
+- {type: partOf, source: uk, target: nato}
+- {type: operatesIn, source: org, target: sector}
+- {type: hasBusinessRequirement, source: org, target: br}
+- {type: manages, source: org, target: infra}
+- {type: drivesSecurityRequirement, source: br, target: asr}
+- {type: implementationOf, source: asr, target: conf}
+- {type: madeBy, source: infra, target: ws}
+- {type: madeBy, source: infra, target: ms}
+- {type: usedBy, source: infra, target: user}
+- {type: hasAccount, source: user, target: macc}
+- {type: grantsAccessTo, source: macc, target: emails, privilege_level: pl-user}
+- {type: protects, source: sc, target: macc}
+- {type: instanceOf, source: sc, target: sct}
+- {type: isDestination, source: ms, target: conn}
+- {type: hasDestinationPort, source: conn, target: port}
+- {type: exposesPort, source: ms, target: port}
+- {type: runsApp, source: ms, target: msvc}
+- {type: uses, source: msvc, target: port}
+- {type: runsApp, source: ws, target: client}
+- {type: hostsResource, source: ws, target: client}
+- {type: hostsResource, source: ms, target: msvc}
+- {type: instanceOf, source: msvc, target: mapp}
+- {type: hasNodeType, source: ws, target: wst}
+- {type: hasNodeType, source: ms, target: srv}
+- {type: hasUserType, source: user, target: ut}
+- {type: instanceOf, source: client, target: app}
+- {type: hostsResource, source: ms, target: emails}
+- {type: hasSecurityRequirement, source: emails, target: asr}
+- {type: affects, source: hv, target: user}
+- {type: initiates, source: actor, target: threat}
+- {type: partOf, source: threat, target: camp}
+- {type: focusesOn, source: camp, target: uk}
+- {type: focusesOn, source: camp, target: nato}
+- {type: focusesOn, source: camp, target: sector}
+- {type: startsWith, source: threat, target: ts1}
+- {type: followedBy, source: ts1, target: ts2}
+- {type: followedBy, source: ts2, target: ts3}
+- {type: implements, source: ts1, target: ttp1}
+- {type: implements, source: ts2, target: ttp2}
+- {type: implements, source: ts3, target: ttp3}
+- {type: exploits, source: ts1, target: hv}
+- {type: employs, source: ts1, target: egi}
+- {type: employs, source: ts2, target: egi}
+- {type: instanceOf, source: egi, target: tool}
+- {type: hasConfig, source: egi, target: cfg}
+- {type: produces, source: egi, target: ind}
+- {type: targetsResource, source: ts3, target: emails}
+- {type: compromises, source: ts3, target: asr}
+- {type: violates, source: ttp3, target: conf}

@@ -14,10 +14,10 @@ def test_networkx_export(motivating_model):
     graph = toNetworkx(motivating_model)
     assert graph.number_of_nodes() == len(motivating_model.entities)
     assert graph.number_of_edges() == len(motivating_model.relationships)
-    assert graph.nodes["exchange-1"]["labels"] == ["ApplicationInstance", "Code", "Resource"]
-    edges = [d for _, _, d in graph.edges("mailbox-account", data=True)]
+    assert graph.nodes["msvc"]["labels"] == ["ApplicationInstance", "Code", "Resource"]
+    edges = [d for _, _, d in graph.edges("macc", data=True)]
     assert edges[0]["label"] == "grantsAccessTo"
-    assert edges[0]["privilege_level"] == "pl-standard"
+    assert edges[0]["privilege_level"] == "pl-user"
     assert graph.graph["name"].startswith("Motivating")
 
 
@@ -45,9 +45,9 @@ def test_cypher_statements_are_batched_and_parameterized(motivating_model):
 
 def test_neo4j_roundtrip_with_fake_driver(motivating_model, fake_neo4j):
     counts = exportToNeo4j(motivating_model, driver=fake_neo4j, clear=True, database="cti")
-    assert counts == {"nodes": 34, "relationships": len(motivating_model.relationships)}
-    grant = next(p for label, p, s, t in fake_neo4j.edges.values() if label == "grantsAccessTo")
-    assert grant["privilege_level_rank"] == 1 and grant["class"] == "grantsAccessToResource"
+    assert counts == {"nodes": len(motivating_model.entities), "relationships": len(motivating_model.relationships)}
+    grant = next(p for label, p, s, t in fake_neo4j.edges.values() if label == "grantsAccessTo" and p["class"] == "grantsAccessToResource")
+    assert grant["privilege_level_rank"] == 1
     loaded = importFromNeo4j(driver=fake_neo4j)
     assert signature(loaded)[:2] == signature(motivating_model)[:2]
 

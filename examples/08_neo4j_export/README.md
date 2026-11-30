@@ -15,9 +15,9 @@ NEO4J_PASSWORD=password python examples/08_neo4j_export/main.py
 Or, with the CLI:
 
 ```bash
-metamodel neo4j export examples/13_motivating_example/data/scenario.yaml --password password --clear
+metamodel neo4j export case_studies/motivating_example/scenario.yaml --password password --clear
 metamodel neo4j import -o back.json --password password
-metamodel convert examples/13_motivating_example/data/scenario.yaml -o load.cypher   # offline script
+metamodel convert case_studies/motivating_example/scenario.yaml -o load.cypher   # offline script
 ```
 
 ## Graph layout

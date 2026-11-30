@@ -14,7 +14,7 @@ from metamodel.adapters.neo4jAdapter import exportToNeo4j, importFromNeo4j, toCy
 from metamodel.io.yamlParser import loadYamlScenario
 
 BASE_DIR = Path(__file__).resolve().parent
-SCENARIO = BASE_DIR.parent / "13_motivating_example" / "data" / "scenario.yaml"
+SCENARIO = BASE_DIR.parent.parent / "case_studies" / "motivating_example" / "scenario.yaml"
 
 
 def main() -> None:

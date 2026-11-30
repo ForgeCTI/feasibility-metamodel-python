@@ -46,12 +46,22 @@ print(report.is_valid)
 ## Command line
 
 ```bash
-metamodel validate examples/13_motivating_example/data/scenario.yaml
-metamodel convert examples/13_motivating_example/data/scenario.yaml -o scenario.graphml
+metamodel validate case_studies/motivating_example/scenario.yaml
+metamodel convert case_studies/motivating_example/scenario.yaml -o scenario.graphml
 metamodel schema grantsAccessTo
-metamodel neo4j export examples/13_motivating_example/data/scenario.yaml --password password
+metamodel neo4j export case_studies/motivating_example/scenario.yaml --password password
 ```
 
 Scenarios can be stored as JSON, YAML, or CSV and exported to NetworkX, GraphML, and Neo4j (see `docs/`).
 The entities, relationships, and multiplicities follow the paper; see `docs/schema.md`.
 
+
+## Repository layout
+
+| Folder | Content |
+|---|---|
+| `src/metamodel/` | the package |
+| `examples/` | small didactic scripts, one feature each |
+| `tutorials/` | five synthetic scenarios that exercise most metamodel types (Python and YAML) |
+| `case_studies/` | the instances of the paper (motivating example, CS1–CS5) with their variants, preconditions, and the Neo4j loading and feasibility scripts |
+| `docs/` | documentation (MkDocs) |
