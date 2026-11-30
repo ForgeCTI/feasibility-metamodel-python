@@ -1,166 +1,156 @@
 # Validation
 
-Validation verifies that a scenario built with the **CTI Feasibility Metamodel** satisfies the structural constraints defined by the metamodel. A model can contain correctly instantiated Python objects and still violate constraints involving references, relationship types, uniqueness or cardinalities.
+Validation checks whether a scenario is consistent with the metamodel: relationships point to entities
+of the model, connect the right entity types, respect the multiplicities of the paper, and satisfy a
+few rules that multiplicities cannot express.
 
-Validation establishes **structural consistency**, not the feasibility of a cyber-attack. It should be performed before using a scenario for subsequent analysis or export.
+Many errors are caught earlier, when objects are created:
+
+* entity attributes are validated by their setters (types, allowed values, ranges);
+* a relationship checks the types of its endpoints when it is created;
+* `Model.add` rejects relationships whose endpoints (or referenced entities, such as the privilege
+  level of a grant) are not in the model, and duplicate relationships.
+
+`model.validate()` then checks the complete scenario.
 
 ## Running validation
 
-Create a `Model`, add its entities and relationships, and call `validate()`:
-
 ```python
 from metamodel.core.Model import Model
-from metamodel.cyberThreat.entities.ThreatActor import ThreatActor
-from metamodel.cyberThreat.entities.Expertise import Expertise
-from metamodel.cyberThreat.rels.hasExpertise import hasExpertise
+from metamodel.organization.entities.Organization import Organization
+from metamodel.organization.entities.Sector import Sector
+from metamodel.organization.rels.operatesIn import operatesIn
 
 model = Model()
-actor = model.add(ThreatActor(name="Actor"))
-expertise = model.add(Expertise(name="Expertise"))
-model.add(hasExpertise(actor, expertise))
+organization = model.add(Organization(name="ExampleBank"))
+model.add(operatesIn(organization, model.add(Sector(name="Finance"))))
 
 report = model.validate()
-
-print("Valid:", report.is_valid)
-for item in report.messages:
-    print(f"[{item.severity}] {item.validator}: {item.message}")
+print(report.is_valid)
+for message in report.messages:
+    print(f"[{message.severity}] {message.validator}: {message.message}")
 ```
 
-This model is valid and produces no validation messages. If the `hasExpertise` relationship is omitted, the report contains two cardinality errors and two isolated-entity warnings.
+The report exposes `is_valid` (no errors), `errors`, `warnings`, and `messages` (both). Each message is
+a `ValidationMessage` with `validator`, `message`, and `severity` (`error` or `warning`). From the
+command line:
 
-## Validation architecture
-
-`Model.validate()` delegates to `validateModel()`, which **coordinates the validators and aggregates their reports**. Validation proceeds in two stages:
-
-| Stage | Validator | Responsibility |
-| --- | --- | --- |
-| 1 — Structural | `referenceValidator` | Verify that relationship endpoints belong to the model. |
-| 1 — Structural | `typeValidator` | Verify registered classes and compatible endpoint types. |
-| 1 — Structural | `uniquenessValidator` | Detect duplicate relationship UUIDs and duplicate directed connections. |
-| 2 — Cardinality | `cardinalityValidator` | Enforce relationship cardinalities and report isolated entities. |
-
-All three structural validators run, and their errors are collected in the same report. **The Cardinality Validator runs only if there are no structural errors**, avoiding misleading counts on inconsistent relationships.
-
-An entirely empty model produces a warning from `modelValidator`, but no error. Warnings alone do not make a model invalid.
-
-### Preventive checks and model validation
-
-The public API prevents several invalid states before validation:
-
-- `BaseRelationship` checks endpoint type compatibility when a relationship is constructed.
-- `Model.add()` accepts only entity and relationship classes registered in the metamodel; it also checks relationship endpoint membership and uniqueness.
-- `Model.update_relationship()` validates updated endpoints and prevents duplicate connections.
-
-The validators check the **resulting model** independently. They can therefore detect structural inconsistencies introduced by bypassing public methods or altering internal state. Such direct manipulation is intended only for controlled tests and demonstrations; see [Invalid Model](../examples/15_invalid_model/README.md).
-
-## Structural validation rules
-
-### Type validation
-
-The `typeValidator` checks two distinct conditions:
-
-1. **Registration:** every entity and relationship must be an instance of the exact class registered for its type. The default `Registry` loads these definitions from `registry_data.py`; matching a registered class name alone is insufficient.
-2. **Endpoint compatibility:** each registered relationship must connect instances compatible with its declared `source_type` and `target_type`. Compatibility uses `isinstance()`, so appropriate entity subclasses are supported.
-
-For example, `operatesIn` connects `Organization` to `Sector`. Constructing it with a `Node` as the source raises `TypeError`. If a registered relationship is corrupted after construction, the Type Validator can report an invalid endpoint type. Relationships with undefined endpoint types are also reported as errors.
-
-To extend the default metamodel, new entity or relationship classes must be declared in the corresponding modules **and registered in `registry_data.py`**.
-
-### Reference validation
-
-The `referenceValidator` verifies that the source and target of every relationship refer to entities contained in the model, comparing their UUIDs with the IDs of registered model entities.
-
-For instance, creating `operatesIn(organization, sector)` is allowed when both endpoints have compatible types, but `Model.add()` rejects that relationship if `sector` has not been added to the model. The Reference Validator detects the same missing reference if insertion checks have been bypassed.
-
-### Uniqueness validation
-
-The `uniquenessValidator` enforces two rules:
-
-- Relationship UUIDs must be unique within a model.
-- A directed connection, identified by `(relationship type, source UUID, target UUID)`, must not occur twice, even if the two relationship instances have different UUIDs.
-
-Endpoint order matters: `aliasOf(A, B)` and `aliasOf(B, A)` are treated as different directed connections. The validator does not infer a symmetry constraint from the relationship name.
-
-`Model.add()` and `Model.update_relationship()` prevent duplicates during normal use. The Uniqueness Validator detects them in an already constructed or intentionally corrupted model.
-
-## Cardinality validation
-
-Each relationship class may define `source_cardinality` and `target_cardinality`. These values are interpreted using the `Cardinality` class.
-
-| Notation | Meaning |
-| --- | --- |
-| `1` | Exactly one. |
-| `0..1` | Zero or one. |
-| `1..*` | One or more. |
-| `0..*` | Zero or more. |
-| `None` | No constraint declared for that side. |
-
-`None` and `"0..*"` are **not equivalent**: one leaves the constraint unspecified, whereas the other explicitly allows any non-negative count.
-
-### Cardinality direction
-
-For `Organization --operatesIn--> Sector`, the class declares:
-
-```python
-source_cardinality = "1"
-target_cardinality = "1..*"
+```bash
+metamodel validate scenario.yaml            # exit code 1 if not valid
+metamodel validate scenario.yaml --json     # machine-readable report
+metamodel validate scenario.yaml --strict   # warnings also make it fail
 ```
 
-The directions are interpreted as follows:
+## Validators
 
-| Attribute | Constraint |
-| --- | --- |
-| `source_cardinality` | Number of **source** entities per **target** entity: each `Sector` must be associated with exactly one `Organization`. |
-| `target_cardinality` | Number of **target** entities per **source** entity: each `Organization` must be associated with at least one `Sector`. |
+| Validator | Checks | Severity |
+|---|---|---|
+| `referenceValidator` | relationship endpoints and entity-valued attributes belong to the model | error |
+| `typeValidator` | relationship endpoints have the declared types (subclasses accepted) | error |
+| `uniquenessValidator` | relationship ids are unique; a directed connection (type, source, target) occurs once | error |
+| `cardinalityValidator` | multiplicities at both ends of every relationship | error |
+| | entities with no relationship at all | warning |
+| `semanticValidator` | connection scopes and endpoints | error |
+| | cycles in `followedBy` | error |
+| | connections without scope, privilege levels without rank | warning |
 
-The Cardinality Validator checks the constraints of **all registered relationship classes**, including types for which no relationship instance is present. Missing mandatory relationships therefore count as zero and produce errors. Compatible subclasses are included through `isinstance()`.
+An empty model produces a warning from `modelValidator`, but no error. Warnings alone do not make a
+model invalid.
 
-An entity not involved in any relationship also produces an **isolated-entity warning**. Isolation does not invalidate a model by itself, although the entity may independently violate a mandatory cardinality.
+Cardinality and semantic validation run only if the reference, type, and uniqueness checks pass, since
+their results would be meaningless otherwise.
 
-## Local attribute validation
+## Multiplicities
 
-Entity constructors and property setters enforce local attribute constraints, separately from `Model.validate()`. Depending on the attribute, these include required strings, data types, IP/MAC address formats, and chronological consistency between dates (for example, `first_seen` and `last_seen`). Invalid assignments normally raise an exception at the point of assignment.
+Each relationship class declares the multiplicities at its source and target ends, as drawn in the
+paper's figures; `metamodel schema <name>` and the [schema reference](schema.md) list them.
 
-Not all descriptive attributes are restricted to enumerations. In particular, `Organization.criticality` accepts a free-form string in the current implementation.
+```text
+Organization [0..*] --operatesIn--> [1..*] Sector
+```
 
-## Validation reports
-
-`Model.validate()` returns a `ValidationReport` with the following read-only accessors:
-
-| Property | Meaning |
-| --- | --- |
-| `messages` | All validation messages. |
-| `errors` | Messages with severity `"error"`. |
-| `warnings` | Messages with severity `"warning"`. |
-| `is_valid` | `True` if no errors were reported. |
-
-Each entry is an immutable `ValidationMessage` with three attributes: `validator`, `message` and `severity`. The report provides `add_error()`, `add_warning()` and `extend()` to collect messages; the public message lists are returned as copies.
+The target multiplicity constrains the outgoing relationships of each source entity (every
+organization operates in at least one sector); the source multiplicity constrains the incoming
+relationships of each target entity (a sector may have any number of organizations). Missing
+relationships count as zero, so a mandatory relationship that is absent is reported:
 
 ```python
+from metamodel.validation.cardinalityValidator import validateCardinalities
+
+report = validateCardinalities(model)
+print([m.message for m in report.errors if m.message.startswith("basedIn")])
+# ["basedIn: Organization 'ExampleBank' has 0 target relationship(s); expected 1..*."]
+```
+
+Two refinements follow the metamodel:
+
+* **Subclasses.** A multiplicity declared on a class applies to its subclasses: `Node --hostsResource-->
+  Resource` is `1..*` at the node end, so every `Data`, `Code`, or `Asset` must be hosted by a node.
+  An application or OS instance run by a node (`runsApp`, `runsOS`) is therefore also hosted by it
+  (`hostsResource`).
+* **Associations with several target types.** One association of the paper may be implemented by
+  several classes with the same label, e.g. `affects` from `SoftwareVulnerability` to `OS`
+  (`affectsOS`) and to `Application` (`affectsApplication`), both `1..*`. Their target multiplicity is
+  checked on the union: a software vulnerability must affect at least one OS or application. Likewise,
+  a configuration vulnerability must affect at least one code element or account, and an account must
+  grant access to at least one node or resource.
+
+## Semantic rules
+
+* **Connection scope.** An `internal` connection has one source and one destination node (`isSource`,
+  `isDestination`); an `inbound` connection only a destination (reachability from outside); an
+  `outbound` connection only a source. A connection without scope produces a warning, and an error if
+  it has no endpoint node (Section 3.5 of the paper: a connection has at least one endpoint node).
+* **Privilege of a grant.** Each access granted by an account (`grantsAccessTo`) carries a privilege
+  level (attribute `privilege_level`).
+* **Threat-step ordering.** `followedBy` must be acyclic, so that steps can be evaluated in
+  topological order (see Section 3.7 of the paper).
+* **Privilege levels.** A level used by `grantsAccessTo` or `requiresPrivilegeLevel` should have a
+  `rank`; otherwise grants and requirements cannot be compared (warning).
+
+```python
+from metamodel.infrastructure.entities.Connection import Connection
+from metamodel.infrastructure.entities.Node import Node
+from metamodel.infrastructure.rels.isDestination import isDestination
+from metamodel.infrastructure.rels.isSource import isSource
+from metamodel.validation.semanticValidator import validateSemantics
+
+gateway, server = model.add(Node(name="gateway")), model.add(Node(name="server"))
+inbound = model.add(Connection(name="Inbound HTTPS", scope="inbound"))
+model.add(isSource(gateway, inbound))       # an inbound connection has no source node
+model.add(isDestination(server, inbound))
+print(validateSemantics(model).errors[0].message)
+```
+
+## Validating parsed scenarios
+
+Parsers raise `ParseError` for unknown types, unknown attributes, invalid values, or dangling
+references, naming the entity involved; with `strict=False` they skip such items and return warnings
+(`parseScenarioWithReport`). A parsed model should then be validated like any other:
+
+<!-- no-test -->
+```python
+from metamodel.io import loadModel
+
+model = loadModel("scenario.yaml")
 report = model.validate()
-
-print("Valid:", report.is_valid)
-print("Errors:", len(report.errors))
-print("Warnings:", len(report.warnings))
-
-for error in report.errors:
-    print(f"{error.validator}: {error.message}")
 ```
 
-An error makes `is_valid` false. Warnings do not. Cardinality errors and isolated-entity warnings can coexist; however, cardinality validation is **skipped** whenever the structural stage reports an error.
+For STIX bundles, also review the objects and relationships that were skipped or kept as generic STIX
+entities:
 
-Currently, model-level warnings are generated for **empty models** and **isolated entities**. Parser-specific diagnostics, missing optional data and unmapped external objects should not automatically be interpreted as warnings produced by `Model.validate()`.
+<!-- no-test -->
+```python
+from metamodel.io.stixParser import loadStixBundleWithReport
 
-## Validation after loading a scenario
+result = loadStixBundleWithReport("bundle.json")
+print(result.skipped_objects, result.skipped_relationships)
+report = result.model.validate()
+```
 
-After creating a model through an importer or parser, call `model.validate()` and inspect the report before using the scenario. Parsing success does not imply metamodel validity.
+## Checklist
 
-The strict registration rules also mean that generic or unsupported classes created by legacy integrations may be rejected by `Model.add()`. Compatibility with individual parsers, including STIX, is separate from the structural guarantees documented here.
-
-For complete, runnable demonstrations of the three outcomes, see:
-
-- [Valid Model](../examples/13_valid_model/README.md) — no errors or warnings.
-- [Warning Model](../examples/14_warning_model/README.md) — valid scenario with an isolated-entity warning.
-- [Invalid Model](../examples/15_invalid_model/README.md) — reference and type errors deliberately introduced by bypassing preventive checks.
-
-Related documentation: [Metamodel](metamodel.md), [I/O](io.md) and [Adapters](adapters.md).
+* `metamodel validate` reports no errors;
+* warnings (isolated entities, connections without scope, levels without rank) have been reviewed;
+* for scenarios derived from CTI, skipped STIX objects have been reviewed and assumptions are
+  documented (e.g. in `tutorials/<case>/notes/`).

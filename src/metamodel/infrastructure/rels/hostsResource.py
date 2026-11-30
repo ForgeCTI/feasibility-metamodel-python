@@ -6,9 +6,10 @@ from metamodel.infrastructure.entities.Resource import Resource
 
 
 class hostsResource(BaseRelationship):
-    """Connects Node to Resource."""
+    """Node --hostsResource--> Resource."""
 
+    label = 'hostsResource'
     source_type = Node
     target_type = Resource
-    source_cardinality = '1'
+    source_cardinality = '1..*'
     target_cardinality = '1..*'

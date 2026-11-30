@@ -1,0 +1,5 @@
+# Negative variant of CS4 (Table 6 of the paper): TS1 (T1190) is undetermined.
+name: CS4 negative variant
+description: The external exposure of N1 is not inventoried, i.e., the inbound connections are unknown and Connection is not declared complete.
+remove:
+  entities: [cin]

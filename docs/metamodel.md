@@ -63,7 +63,7 @@ The package follows strict naming conventions.
 | Entity class       | Exact metamodel entity name | `class AttackTool`             |
 | Relationship file  | Short lower camel case      | `targetsResource.py`           |
 | Relationship class | Short lower camel case      | `class targetsResource`        |
-| Python attributes  | Snake case                  | `external_id`, `ip_addresses` |
+| Python attributes  | Snake case                  | `ip_addresses`, `privilege_level` |
 
 Entity names preserve acronyms when they are part of the metamodel.
 
@@ -82,9 +82,13 @@ Each entity instance has:
 * a `type` derived from the Python class name;
 * identity attributes;
 * domain-specific attributes;
-* an optional `source` attribute.
+* an optional `source` attribute;
+* a class-level `knowledge_class`: `concept` (a-priori, generic), `system` (a-priori,
+  instance-specific), or `posteriori` (observed or inferred), as in the paper.
 
-The internal identifier is generated automatically and should not be manually assigned by the user.
+The internal identifier is generated automatically; importers restore the identifiers stored in files.
+Generalizations of the metamodel are Python subclasses: `Code`, `Data`, and `Asset` are `Resource`s,
+`ApplicationInstance` and `OSInstance` are `Code`, and the three vulnerability kinds are `Vulnerability`s.
 
 ```python
 from metamodel.organization.entities.Organization import Organization
@@ -117,9 +121,15 @@ Each relationship instance has:
 * a source entity;
 * a target entity;
 * source and target type constraints;
-* cardinality metadata.
+* cardinality metadata;
+* the metamodel label and, for some relationships, attributes.
 
 Relationships do not include a traceability `source` attribute. Traceability is stored at the entity level when needed.
+
+Each relationship class also declares its metamodel `label` (e.g. `grantsAccessTo`), which importers accept in
+place of the class name (e.g. `grantsAccessToNode`) and which the Neo4j adapter uses as relationship type.
+A relationship may carry attributes: `grantsAccessTo` has `privilege_level`, an entity-valued attribute
+(the association class `PrivilegeLevel` of the paper), which must belong to the same model.
 
 Example:
 
@@ -162,6 +172,7 @@ Examples of cardinality constraints include:
 
 A cardinality of `None` means that no constraint has been specified; it is distinct from an explicit `"0..*"` constraint. Cardinality validation is performed at the model level because it requires knowledge of all entities and relationships in a scenario.
 
+<!-- no-test -->
 ```python
 report = model.validate()
 
@@ -176,30 +187,7 @@ The organization sub-metamodel represents the organizational context in which fe
 
 It captures the organization, its sector, jurisdictional context, business requirements, security requirements, and assets.
 
-### Organization entities
-
-| Entity                     | Description                                                       |
-| -------------------------- | ----------------------------------------------------------------- |
-| `Organization`             | The organization being modelled or assessed.                      |
-| `Sector`                   | Economic, industrial, or institutional sector.                    |
-| `HomeCountry`              | Country where the organization is based.                          |
-| `InternationalBody`        | Supranational or international body relevant to the organization. |
-| `BusinessRequirement`      | Business requirement that drives organizational priorities.       |
-| `SecurityRequirement`      | Generic security requirement or control objective.                |
-| `Asset`                    | Organizational asset with business value.                         |
-| `AssetSecurityRequirement` | Security requirement associated with a specific asset.            |
-
-### Typical organization relationships
-
-| Relationship             | Meaning                                                            |
-| ------------------------ | ------------------------------------------------------------------ |
-| `operatesIn`             | Connects an `Organization` to a `Sector`.                          |
-| `basedIn`                | Connects an `Organization` to a `HomeCountry`.                     |
-| `hasBusinessRequirement` | Connects an `Organization` to a `BusinessRequirement`.             |
-| `countryPartOf`          | Connects a `HomeCountry` to an `InternationalBody`.                |
-| `drivesSecurityRequirement`      | Connects a `BusinessRequirement` to an `AssetSecurityRequirement`. |
-| `hasSecurityRequirement`    | Connects an `Asset` to an `AssetSecurityRequirement`.              |
-| `implementsRequirement`  | Connects an `AssetSecurityRequirement` to a `SecurityRequirement`. |
+The entities, attributes, relationships, and multiplicities of the Organization sub-metamodel are listed in the [schema reference](schema.md#organization), generated from the code.
 
 The organization sub-metamodel is important because feasibility is not only technical. A threat may be technically possible but more or less relevant depending on the organization’s sector, assets, requirements, and exposure.
 
@@ -209,54 +197,18 @@ The infrastructure sub-metamodel represents the technical environment in which t
 
 It captures nodes, users, ports, connections, applications, operating systems, code, information, and resources.
 
-### Infrastructure entities
+The entities, attributes, relationships, and multiplicities of the Infrastructure sub-metamodel are listed in the [schema reference](schema.md#infrastructure), generated from the code.
 
-| Entity                | Description                                                     |
-| --------------------- | --------------------------------------------------------------- |
-| `Infrastructure`      | Infrastructure scope managed by an organization.                |
-| `Node`                | Host, server, endpoint, device, or logical infrastructure node. |
-| `NodeType`            | Type or category of node.                                       |
-| `Port`                | Network port or exposed service endpoint.                       |
-| `Connection`          | Network or logical connection between nodes.                    |
-| `Resource`            | Infrastructure resource relevant to the organization or threat. |
-| `Code`                | Software code, script, service logic, or executable component.  |
-| `Information`         | Information object or data item.                                |
-| `InformationType`     | Type or classification of information.                          |
-| `User`                | Human or account-level actor in the infrastructure.             |
-| `UserType`            | Category of user.                                               |
-| `Application`         | Generic application or software product.                        |
-| `ApplicationInstance` | Concrete installed or running application instance.             |
-| `OS`                  | Generic operating system.                                       |
-| `OSInstance`          | Concrete installed or running operating system instance.        |
+Notable elements (aligned with the paper):
 
-### Typical infrastructure relationships
-
-| Relationship              | Meaning                                                                               |
-| ------------------------- | ------------------------------------------------------------------------------------- |
-| `manages`                 | Connects an `Organization` to an `Infrastructure`.                                    |
-| `madeBy`                  | Connects an `Infrastructure` to a `Node`.                                             |
-| `usedBy`                  | Connects an `Infrastructure` to a `User`.                                             |
-| `hasNodeType`             | Connects a `Node` to a `NodeType`.                                                    |
-| `hostsResource`           | Connects a `Node` to a `Resource`.                                                    |
-| `exposesPort`             | Connects a `Node` to a `Port`.                                                        |
-| `isSource`                | Connects a source `Node` to a `Connection`.                                           |
-| `isDestination`           | Connects a destination `Node` to a `Connection`.                                      |
-| `hasDestinationPort`         | Connects a `Connection` to a destination `Port`.                                      |
-| `runsOS`                  | Connects a `Node` to an `OSInstance`.                                                 |
-| `osInstanceOf`            | Connects an `OSInstance` to an `OS`.                                                  |
-| `runsApp`         | Connects a `Node` to an `ApplicationInstance`.                                        |
-| `applicationInstanceOf`   | Connects an `ApplicationInstance` to an `Application`.                                |
-| `resourceImplementsCode`    | Connects a `Resource` to `Code`.                              |
-| `applicationImplementsCode` | Connects an `ApplicationInstance` to `Code`.                   |
-| `resourceImplementsAsset`         | Connects a `Resource` to an organizational `Asset`.                                   |
-| `accessesInformation`     | Connects `Code` to `Information`.                                                     |
-| `listensOn`               | Connects `Code` to a `Port`.                                                          |
-| `hasInformationType`      | Connects `Information` to an `InformationType`.                                       |
-| `hasAccessTo`             | Connects a `User` to a `Node`.                                                        |
-| `launches`                | Connects a `User` to `Code`.                                                          |
-| `userAccessesInformation` | Connects a `User` to `Information`.                                                   |
-| `hasUserType`             | Connects a `User` to a `UserType`.                                                    |
-| `runs`                | Connects a `Node` to another `Node` when nested or virtualized execution is modelled. |
+* `Code`, `Data`, and `Asset` specialize `Resource`; `ApplicationInstance` and `OSInstance` specialize `Code`.
+* `Connection.scope` is `internal`, `inbound` (destination only), or `outbound` (source only).
+* A `User` has `Account`s (`kind`: local, domain, cloud, service); `grantsAccessTo` links an account to a node or
+  resource and carries the association class `PrivilegeLevel` as the attribute `privilege_level`; a resource may
+  require a minimum level (`requiresPrivilegeLevel`). Privilege levels are ordered by `rank`.
+* A deployed `SecurityControl` is an instance of a generic `SecurityControlType`; it `protects` nodes, users,
+  accounts, and resources and `mitigates` vulnerabilities, while the type `counters` TTPs.
+* `ApplicationInstance --uses--> Port` replaces `listensOn`; `Data`/`DataType` replace `Information`/`InformationType`.
 
 The infrastructure sub-metamodel is the main bridge between abstract CTI and concrete feasibility. It represents whether the technical conditions required by a threat step are present in the scenario.
 
@@ -266,62 +218,10 @@ The cyber-threat sub-metamodel represents CTI concepts relevant to feasibility a
 
 It captures adversaries, threat actors, campaigns, threats, attack steps, TTPs, vulnerabilities, indicators, attack tools, and configurations.
 
-### Cyber-threat entities
+The entities, attributes, relationships, and multiplicities of the Cyber threat sub-metamodel are listed in the [schema reference](schema.md#cyber-threat), generated from the code.
 
-| Entity                    | Description                                                      |
-| ------------------------- | ---------------------------------------------------------------- |
-| `ThreatActor`             | Actor or group associated with threat activity.                  |
-| `Adversary`               | Adversarial profile, capability, or intent abstraction.          |
-| `AdversaryType`           | Category of adversary.                                           |
-| `Expertise`               | Skill or expertise level required or possessed.                  |
-| `Threat`                  | Threat scenario or high-level malicious activity.                |
-| `ThreatStep`              | Step in a threat or attack chain.                                |
-| `Campaign`                | Coordinated set of threat activities.                            |
-| `TTP`                     | Tactic, technique, or procedure.                                 |
-| `Indicator`               | Observable indicator associated with threat activity.            |
-| `Vulnerability`           | Generic vulnerability concept.                                   |
-| `SoftwareVulnerability`   | Vulnerability affecting software or platforms.                   |
-| `ConfigVulnerability`     | Vulnerability caused by misconfiguration.                        |
-| `HumanVulnerability`      | Vulnerability involving users or human behavior.                 |
-| `AttackTool`              | Generic attack tool, malware family, exploit kit, or capability. |
-| `AttackToolInstance`      | Concrete observed or deployed instance of an attack tool.        |
-| `AttackToolConfiguration` | Configuration of an attack tool instance.                        |
-
-### Typical cyber-threat relationships
-
-| Relationship               | Meaning                                                           |
-| -------------------------- | ----------------------------------------------------------------- |
-| `relatedTo`                | Connects a `ThreatActor` to an `Adversary`.                       |
-| `aliasOf`                  | Connects one `ThreatActor` alias to another.                      |
-| `initiates`                | Connects a `ThreatActor` to a `Threat`.                           |
-| `hasExpertise`             | Connects a `ThreatActor` to `Expertise`.                  |
-| `hasAdversaryType`         | Connects an `Adversary` to an `AdversaryType`.                    |
-| `threatPartOf`             | Connects a `Threat` to a `Campaign`.                              |
-| `startsWith`               | Connects a `Threat` to its first `ThreatStep`.                    |
-| `followedBy`               | Connects one `ThreatStep` to a following `ThreatStep`.            |
-| `implementsTTP`            | Connects a `ThreatStep` to a `TTP`.                               |
-| `exploits`                 | Connects a `ThreatStep` to a `Vulnerability`.                     |
-| `compromises`              | Connects a `ThreatStep` to an `AssetSecurityRequirement`.         |
-| `targetsResource`          | Connects a `ThreatStep` to a `Resource`.                          |
-| `employsTool`              | Connects a `ThreatStep` to an `AttackToolInstance`.               |
-| `exploitsVulnerability`              | Connects a `TTP` to a `Vulnerability`.                            |
-| `violates`                 | Connects a `TTP` to a `SecurityRequirement`.                      |
-| `targetsSector`            | Connects a `Campaign` to a `Sector`.                              |
-| `focusesOnCountry`         | Connects a `Campaign` to a `HomeCountry`.                         |
-| `targetsInternationalBody`              | Connects a `Campaign` to an `InternationalBody`.                  |
-| `producesIndicator`        | Connects an `AttackToolInstance` to an `Indicator`.               |
-| `associatedToTool`         | Connects an `Indicator` to an `AttackToolInstance`.               |
-| `toolInstanceOf`           | Connects an `AttackToolInstance` to an `AttackTool`.              |
-| `hasConfig`            | Connects an `AttackToolInstance` to an `AttackToolConfiguration`. |
-| `designedFor`              | Connects an `AttackToolInstance` to an `OSInstance`.              |
-| `deploysTool`              | Connects one `AttackToolInstance` to another deployed instance.   |
-| `deployedTo`               | Connects an `AttackToolInstance` to a `Node`.                     |
-| `requiresConfig`           | Connects an `AttackTool` to an `AttackToolConfiguration`.         |
-| `requiresExpertise`        | Connects an `AttackTool` to `Expertise`.                          |
-| `affectsApplication`       | Connects `SoftwareVulnerability` to an `Application`.             |
-| `affectsOS`                | Connects `SoftwareVulnerability` to an `OS`.                      |
-| `affectsCode`              | Connects `ConfigVulnerability` to `Code`.                         |
-| `affectsUser`              | Connects `HumanVulnerability` to a `User`.                        |
+`ThreatStep.join` (`AND` by default, or `OR`) states how the outcomes of several predecessors are combined;
+`followedBy` must be acyclic. A `ConfigVulnerability` may affect code or accounts.
 
 The cyber-threat sub-metamodel captures CTI knowledge in a form that can be checked against a concrete organization and infrastructure.
 
@@ -333,8 +233,8 @@ Examples:
 
 ```text
 Organization → Infrastructure
-Resource → Asset
 ThreatStep → Resource
+SecurityControlType → TTP
 ThreatStep → Vulnerability
 ThreatStep → AssetSecurityRequirement
 Campaign → Sector
@@ -355,9 +255,9 @@ ThreatStep
     targets Resource
     implements TTP
 
-Resource
-    implements Asset
+Asset (a Resource)
     hosted on Node
+    accessible through Account (grantsAccessTo, with a PrivilegeLevel)
 
 Node
     exposes Port
@@ -372,54 +272,27 @@ This allows a threat step to be evaluated against actual infrastructure conditio
 
 ## Taxonomies
 
-The repository includes taxonomy support for reusable controlled vocabularies. However, the current domain entity classes no longer expose a `taxonomy_ref` attribute, and `Model.validate()` does not validate taxonomy references.
-
-A taxonomy is not the same as a scenario instance.
+Reusable controlled vocabularies (attack tools, ATT&CK techniques, sectors, node types, data types,
+...) are kept in taxonomies, separate from scenario instances:
 
 ```text
-Taxonomy concept:
-  generic reusable knowledge
-
-Scenario instance:
-  concrete object in a specific model
+Taxonomy concept:  generic reusable knowledge, e.g. attackTools:cobaltStrike
+Scenario instance: concrete object in a specific model, e.g. AttackTool(name="Cobalt Strike")
 ```
 
-For example, an `AttackTool` can be instantiated without a taxonomy reference:
-
-```python
-from metamodel.cyberThreat.entities.AttackTool import AttackTool
-
-tool = AttackTool(name="Cobalt Strike")
-```
-
-A `TTP` can record an external MITRE ATT&CK technique identifier in its `external_id` attribute:
+Entities are instantiated from taxonomy concepts, and external identifiers are kept in attributes such
+as `TTP.external_id`:
 
 ```python
 from metamodel.cyberThreat.entities.TTP import TTP
+from metamodel.taxonomies.TaxonomyRegistry import TaxonomyRegistry
 
-ttp = TTP(
-    name="Exploit Public-Facing Application",
-    external_id="T1190",
-)
+taxonomies = TaxonomyRegistry.load_default()
+concept = taxonomies.resolve("mitreAttackEnterprise:T1059")
+ttp = TTP(name=concept.name, external_id=concept.id)
 ```
 
-The taxonomy module uses references in the format:
-
-```text
-<taxonomy>:<concept>
-```
-
-Examples of taxonomy identifiers (not entity constructor arguments):
-
-```text
-attackTools:cobaltStrike
-mitreAttackEnterprise:T1190
-cve:CVE-2026-0001
-sectors:finance
-nodeTypes:webServer
-userTypes:administrator
-informationTypes:personalData
-```
+See [Taxonomies](taxonomies.md).
 
 ## STIX integration
 
@@ -450,6 +323,7 @@ A complete scenario is represented by a `Model`.
 
 The model stores entities and relationships.
 
+<!-- no-test -->
 ```python
 from metamodel.core.Model import Model
 
@@ -461,6 +335,7 @@ model.add(relationship)
 
 The model is responsible for whole-scenario operations such as validation and serialization. `Model.add()` accepts only entity and relationship classes defined in its Registry. To extend the default metamodel, new classes must also be listed in `registry_data.py`, which is loaded by `Registry.load_default()`.
 
+<!-- no-test -->
 ```python
 report = model.validate()
 ```
@@ -471,14 +346,16 @@ The metamodel supports several validation levels.
 
 | Validation type        | Purpose                                                             |
 | ---------------------- | ------------------------------------------------------------------- |
-| Type validation        | Checks registered classes and compatible relationship endpoint types. |
-| Reference validation   | Checks that relationship endpoints belong to the model.              |
-| Uniqueness validation  | Checks duplicate relationship IDs and directed connections.         |
-| Cardinality validation | Checks relationship multiplicities and reports isolated entities.   |
-| Model validation       | Coordinates validation and aggregates the results.                  |
+| Type validation        | Checks registered classes and compatible relationship endpoint types.  |
+| Reference validation   | Checks that relationship endpoints belong to the model.               |
+| Uniqueness validation  | Checks duplicate relationship IDs and directed connections.            |
+| Cardinality validation | Checks relationship multiplicities and reports isolated entities.      |
+| Semantic validation    | Checks connection scopes, acyclic `followedBy`, privilege-level ranks. |
+| Model validation       | Coordinates validation and aggregates the results.                     |
 
 Model validation runs structural checks (references, types and uniqueness) first. Cardinality checks run only if no structural errors are found. Validation returns a report.
 
+<!-- no-test -->
 ```python
 report = model.validate()
 
@@ -495,7 +372,8 @@ Organization: ExampleBank
 Sector: Finance
 Infrastructure: Production infrastructure
 Node: public-web-01
-Resource: Customer web portal
+Data: Customer records
+User: Portal administrator, with Account admin@portal (PrivilegeLevel: Administrator)
 ThreatActor: Example actor
 Threat: Web portal compromise
 ThreatStep: Exploit public-facing web application
@@ -509,12 +387,13 @@ with relationships such as:
 ExampleBank operatesIn Finance
 ExampleBank manages Production infrastructure
 Production infrastructure madeBy public-web-01
-public-web-01 hostsResource Customer web portal
+public-web-01 hostsResource Customer records
+admin@portal grantsAccessTo Customer records (privilege_level: Administrator)
 Example actor initiates Web portal compromise
 Web portal compromise startsWith Exploit public-facing web application
-Exploit public-facing web application implementsTTP Exploit Public-Facing Application
+Exploit public-facing web application implements Exploit Public-Facing Application
 Exploit public-facing web application exploits CVE-like vulnerability
-Exploit public-facing web application targetsResource Customer web portal
+Exploit public-facing web application targetsResource Customer records
 ```
 
 ## Design principles

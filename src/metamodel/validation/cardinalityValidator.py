@@ -5,90 +5,77 @@ from metamodel.core.Registry import Registry
 from metamodel.core.ValidationReport import ValidationReport
 
 
+def _union_cardinality(cards: list[Cardinality]) -> Cardinality:
+    minimum = max(card.minimum for card in cards)
+    if any(card.maximum is None for card in cards):
+        return Cardinality(minimum, None)
+    return Cardinality(minimum, max(minimum, sum(card.maximum for card in cards)))
+
+
 def validateCardinalities(model) -> ValidationReport:
     """Validate cardinalities for all registered relationship types.
 
     Missing relationships count as zero. The target cardinality
     constrains outgoing relationships per source entity, while the
     source cardinality constrains incoming relationships per target entity.
+
+    A metamodel association with several target types (e.g. ``affects`` from
+    SoftwareVulnerability to OS and to Application) is implemented by one class
+    per target type sharing the same ``label`` and source type; its target
+    cardinality is checked on the union of these classes (e.g. a software
+    vulnerability affects at least one OS or application).
     """
     report = ValidationReport()
 
     entities = model.entities
     relationships = model.relationships
 
-    relationships_by_type = defaultdict(list)
-
+    relationships_by_name = defaultdict(list)
     for rel in relationships:
-        relationships_by_type[rel.__class__].append(rel)
+        relationships_by_name[rel.__class__.__name__].append(rel)
 
     relationship_classes = Registry.load_default().get_relationship_classes()
-
-    for rel_cls in relationship_classes:
-        rels = relationships_by_type.get(rel_cls, [])
-
-        source_card = Cardinality.parse(
-            getattr(rel_cls, "source_cardinality", None)
-        )
-        target_card = Cardinality.parse(
-            getattr(rel_cls, "target_cardinality", None)
-        )
-        source_type = getattr(rel_cls, "source_type", None)
-        target_type = getattr(rel_cls, "target_type", None)
-
-        check_outgoing = (
-            target_card is not None and source_type is not None
-        )
-        check_incoming = (
-            source_card is not None and target_type is not None
-        )
-
-        outgoing = defaultdict(int)
-        incoming = defaultdict(int)
-
-        if check_outgoing or check_incoming:
-            for rel in rels:
-                if check_outgoing:
-                    outgoing[rel.source_entity.id] += 1
-                if check_incoming:
-                    incoming[rel.target_entity.id] += 1
-
-        if check_outgoing:
-            for entity in entities:
-                if isinstance(entity, source_type):
-                    count = outgoing.get(entity.id, 0)
-
-                    if not target_card.contains(count):
-                        report.add_error(
-                            "cardinalityValidator",
-                            f"{rel_cls.__name__}: {entity.type} "
-                            f"{entity.name!r} has {count} target "
-                            f"relationship(s); expected {target_card}.",
-                        )
-
-        if check_incoming:
-            for entity in entities:
-                if isinstance(entity, target_type):
-                    count = incoming.get(entity.id, 0)
-
-                    if not source_card.contains(count):
-                        report.add_error(
-                            "cardinalityValidator",
-                            f"{rel_cls.__name__}: {entity.type} "
-                            f"{entity.name!r} has {count} source "
-                            f"relationship(s); expected {source_card}.",
-                        )
-
-    connected_ids = set()
-
     for rel in relationships:
-        connected_ids.add(rel.source_entity.id)
-        connected_ids.add(rel.target_entity.id)
+        if rel.__class__ not in relationship_classes:
+            relationship_classes.append(rel.__class__)
 
-    for entity in entities:
-        if entity.id not in connected_ids:
-            report.add_warning(
-                "cardinalityValidator",
-                f"{entity.type} {entity.name!r} is isolated.",
-            )
-    return report
+    def counted(rel_cls):
+        return relationships_by_name.get(rel_cls.__name__, [])
+
+    # Group classes sharing label and source type (one UML association).
+    groups = defaultdict(list)
+    for rel_cls in relationship_classes:
+        label = rel_cls.get_label() if hasattr(rel_cls, "get_label") else rel_cls.__name__
+        groups[(label, rel_cls.source_type)].append(rel_cls)
+
+    def check(entity_type, card, counts, message):
+        for entity in entities:
+            if isinstance(entity, entity_type):
+                count = counts.get(entity.id, 0)
+                if not card.contains(count):
+                    report.add_error("cardinalityValidator", message(entity, count, card))
+
+    for (label, source_type), classes in groups.items():
+        # outgoing (target cardinality), per association
+        target_cards = [Cardinality.parse(getattr(c, "target_cardinality", None)) for c in classes]
+        if source_type is not None and all(card is not None for card in target_cards):
+            card = target_cards[0] if len(classes) == 1 else _union_cardinality(target_cards)
+            outgoing = defaultdict(int)
+            for rel_cls in classes:
+                for rel in counted(rel_cls):
+                    outgoing[rel.source_entity.id] += 1
+            name = classes[0].__name__ if len(classes) == 1 else label
+            check(source_type, card, outgoing,
+                  lambda e, n, c: f"{name}: {e.type} {e.name!r} has {n} target relationship(s); expected {c}.")
+
+        # incoming (source cardinality), per class
+        for rel_cls in classes:
+            source_card = Cardinality.parse(getattr(rel_cls, "source_cardinality", None))
+            target_type = getattr(rel_cls, "target_type", None)
+            if source_card is None or target_type is None:
+                continue
+            incoming = defaultdict(int)
+            for rel in counted(rel_cls):
+                incoming[rel.target_entity.id] += 1
+            check(target_type, source_card, incoming,
+                  lambda e, n, c,

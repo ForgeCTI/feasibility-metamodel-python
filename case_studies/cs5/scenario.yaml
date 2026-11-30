@@ -1,0 +1,134 @@
+# CS5 of the paper: instance of the metamodel,
+# generated from the instance figures of the supplementary material. Attribute values are those stated
+# in the paper (figure labels and constraints of the formal patterns).
+metadata:
+  name: "Persistence in the organization's infrastructure"
+  description: "Inspired by the NOBELIUM email campaign of May 2021 (APT29, G0016)."
+
+entities:
+- {id: pl-user, type: PrivilegeLevel, name: User, rank: 1}
+- {id: org, type: Organization, name: OrgFive}
+- {id: pol, type: Sector, name: Politics}
+- {id: br, type: BusinessRequirement, name: IT systems must be protected against unauthorized access}
+- {id: asri, type: AssetSecurityRequirement, name: Integrity of data}
+- {id: asrc, type: AssetSecurityRequirement, name: Confidentiality of data}
+- {id: integ, type: SecurityRequirement, name: Integrity}
+- {id: conf, type: SecurityRequirement, name: Confidentiality}
+- {id: infra, type: Infrastructure, name: Prod. Infra}
+- {id: n1, type: Node, name: N1}
+- {id: nt, type: NodeType, name: Desktop Computer}
+- {id: u1, type: User, name: U1}
+- {id: acc, type: Account, name: U1 email account}
+- {id: dacc, type: Account, name: U1 domain account, kind: domain}
+- {id: hv, type: HumanVulnerability, name: Prone to Phishing}
+- {id: osi, type: OSInstance, name: Windows Instance}
+- {id: os, type: OS, name: Windows, family: windows}
+- {id: cout, type: Connection, name: "N1 -> Internet", scope: outbound}
+- {id: p443, type: Port, name: "443/TCP", number: 443, protocol: tcp}
+- {id: data, type: Asset, name: Policies Draft}
+- {id: actor, type: ThreatActor, name: NOBELIUM}
+- {id: alias, type: ThreatActor, name: APT29}
+- {id: threat, type: Threat, name: NOBELIUM Attack}
+- {id: ts1, type: ThreatStep, name: "TS1: Phishing email through Constant Contact"}
+- {id: ts2, type: ThreatStep, name: "TS2: Redirect to attacker-controlled infrastructure"}
+- {id: ts3, type: ThreatStep, name: "TS3: Deliver malicious ISO"}
+- {id: ts4, type: ThreatStep, name: "TS4: Execute the malicious file"}
+- {id: ts5, type: ThreatStep, name: "TS5: Launch DLL"}
+- {id: ts6, type: ThreatStep, name: "TS6: Cobalt Strike Beacon loader"}
+- {id: ts7, type: ThreatStep, name: "TS7: Establish persistent access"}
+- {id: t1, type: TTP, name: T1566.002, external_id: T1566.002}
+- {id: t2, type: TTP, name: T1584.001, external_id: T1584.001}
+- {id: t3, type: TTP, name: T1105, external_id: T1105}
+- {id: t4, type: TTP, name: T1204.002, external_id: T1204.002}
+- {id: t5, type: TTP, name: T1218.011, external_id: T1218.011}
+- {id: t6, type: TTP, name: T1588.001, external_id: T1588.001}
+- {id: t7, type: TTP, name: T1071, external_id: T1071}
+- {id: cci, type: AttackToolInstance, name: Constant Contact Instance}
+- {id: cc, type: AttackTool, name: Constant Contact}
+- {id: cfg, type: AttackToolConfiguration, name: Custom email template}
+- {id: iso, type: AttackToolInstance, name: Malicious ISO File}
+- {id: isot, type: AttackTool, name: ISO File}
+- {id: lnk, type: AttackToolInstance, name: Reports.lnk}
+- {id: lnkt, type: AttackTool, name: LNK File}
+- {id: pdf, type: AttackToolInstance, name: ica-declass.pdf}
+- {id: pdft, type: AttackTool, name: PDF File}
+- {id: dll, type: AttackToolInstance, name: Document.dll}
+- {id: dllt, type: AttackTool, name: DLL File}
+- {id: csi, type: AttackToolInstance, name: Cobalt Strike Instance}
+- {id: cs, type: AttackTool, name: Cobalt Strike}
+- {id: ioc, type: Indicator, name: "SHA-256: 2523f94b...31252"}
+- {id: ctry, type: HomeCountry, name: Undisclosed country}
+- {id: ut, type: UserType, name: Employee}
+- {id: mbox, type: Data, name: U1 mailbox}
+- {id: dt, type: DataType, name: Email}
+
+relationships:
+- {type: operatesIn, source: org, target: pol}
+- {type: hasBusinessRequirement, source: org, target: br}
+- {type: drivesSecurityRequirement, source: br, target: asri}
+- {type: drivesSecurityRequirement, source: br, target: asrc}
+- {type: implementationOf, source: asri, target: integ}
+- {type: implementationOf, source: asrc, target: conf}
+- {type: hasSecurityRequirement, source: data, target: asri}
+- {type: hasSecurityRequirement, source: data, target: asrc}
+- {type: manages, source: org, target: infra}
+- {type: madeBy, source: infra, target: n1}
+- {type: usedBy, source: infra, target: u1}
+- {type: hasAccount, source: u1, target: dacc}
+- {type: grantsAccessTo, source: dacc, target: n1, privilege_level: pl-user}
+- {type: hasAccount, source: u1, target: acc}
+- {type: affects, source: hv, target: u1}
+- {type: hasNodeType, source: n1, target: nt}
+- {type: runsOS, source: n1, target: osi}
+- {type: instanceOf, source: osi, target: os}
+- {type: hostsResource, source: n1, target: data}
+- {type: isSource, source: n1, target: cout}
+- {type: hasDestinationPort, source: cout, target: p443}
+- {type: alias, source: actor, target: alias}
+- {type: initiates, source: actor, target: threat}
+- {type: startsWith, source: threat, target: ts1}
+- {type: followedBy, source: ts1, target: ts2}
+- {type: followedBy, source: ts2, target: ts3}
+- {type: followedBy, source: ts3, target: ts4}
+- {type: followedBy, source: ts4, target: ts5}
+- {type: followedBy, source: ts5, target: ts6}
+- {type: followedBy, source: ts6, target: ts7}
+- {type: implements, source: ts1, target: t1}
+- {type: implements, source: ts2, target: t2}
+- {type: implements, source: ts3, target: t3}
+- {type: implements, source: ts4, target: t4}
+- {type: implements, source: ts5, target: t5}
+- {type: implements, source: ts6, target: t6}
+- {type: implements, source: ts7, target: t7}
+- {type: exploits, source: ts1, target: hv}
+- {type: exploitsVulnerability, source: t1, target: hv}
+- {type: exploits, source: ts4, target: hv}
+- {type: exploitsVulnerability, source: t4, target: hv}
+- {type: employs, source: ts1, target: cci}
+- {type: instanceOf, source: cci, target: cc}
+- {type: hasConfig, source: cci, target: cfg}
+- {type: requires, source: cc, target: cfg}
+- {type: employs, source: ts3, target: iso}
+- {type: employs, source: ts4, target: iso}
+- {type: instanceOf, source: iso, target: isot}
+- {type: deploys, source: iso, target: lnk}
+- {type: deploys, source: iso, target: pdf}
+- {type: deploys, source: iso, target: dll}
+- {type: instanceOf, source: lnk, target: lnkt}
+- {type: instanceOf, source: pdf, target: pdft}
+- {type: instanceOf, source: dll, target: dllt}
+- {type: associatedTo, source: ioc, target: iso}
+- {type: employs, source: ts5, target: dll}
+- {type: employs, source: ts6, target: csi}
+- {type: instanceOf, source: csi, target: cs}
+- {type: targetsResource, source: ts7, target: data}
+- {type: compromises, source: ts7, target: asri}
+- {type: compromises, source: ts7, target: asrc}
+- {type: violates, source: t7, target: integ}
+- {type: violates, source: t7, target: conf}
+- {type: basedIn, source: org, target: ctry}
+- {type: hasUserType, source: u1, target: ut}
+- {type: hostsResource, source: n1, target: osi}
+- {type: grantsAccessTo, source: acc, target: mbox, privilege_level: pl-user}
+- {type: hostsResource, source: n1, target: mbox}
+- {type: hasDataType, source: mbox, target: dt}

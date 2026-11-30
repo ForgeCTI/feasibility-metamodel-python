@@ -1,0 +1,105 @@
+# CS3 of the paper: instance of the metamodel,
+# generated from the instance figures of the supplementary material. Attribute values are those stated
+# in the paper (figure labels and constraints of the formal patterns).
+metadata:
+  name: Cloud/SaaS exposure and data exfiltration
+  description: "Inspired by MITRE ATT&CK Campaign C0059."
+
+entities:
+- {id: pl-user, type: PrivilegeLevel, name: User, rank: 1}
+- {id: org, type: Organization, name: OrgCS3}
+- {id: br, type: BusinessRequirement, name: "BR1: Customer data must remain confidential"}
+- {id: asr, type: AssetSecurityRequirement, name: "ASR1: Confidentiality of customer data"}
+- {id: conf, type: SecurityRequirement, name: Confidentiality}
+- {id: infra, type: Infrastructure, name: Prod-Infra}
+- {id: u1, type: User, name: "U1: Employee 1"}
+- {id: hv, type: HumanVulnerability, name: Prone to Social Engineering}
+- {id: acc, type: Account, name: U1 Salesforce account, kind: cloud}
+- {id: dacc, type: Account, name: U1 domain account, kind: domain}
+- {id: n1, type: Node, name: "N1: Workstation"}
+- {id: nt1, type: NodeType, name: Desktop Computer}
+- {id: n2, type: Node, name: "N2: Salesforce Endpoint"}
+- {id: nt2, type: NodeType, name: Web Application Server}
+- {id: sf, type: ApplicationInstance, name: Salesforce Service}
+- {id: cv, type: ConfigVulnerability, name: Users can authorize unverified connected apps}
+- {id: csf, type: Connection, name: "N1 -> N2", scope: internal}
+- {id: cout, type: Connection, name: "N2 -> Internet", scope: outbound}
+- {id: p443, type: Port, name: "443/TCP", number: 443, protocol: tcp}
+- {id: data, type: Asset, name: Customer Data}
+- {id: actor, type: ThreatActor, name: UNC6040}
+- {id: alias, type: ThreatActor, name: UNC6240}
+- {id: adv, type: Adversary, name: ShinyHunters}
+- {id: advt, type: AdversaryType, name: Criminal Group}
+- {id: threat, type: Threat, name: Attack against Organization}
+- {id: camp, type: Campaign, name: Vishing Campaign against Salesforce}
+- {id: ts1, type: ThreatStep, name: "TS1: Social-engineering access brokerage"}
+- {id: ts2, type: ThreatStep, name: "TS2: Credential and MFA acquisition"}
+- {id: ts3, type: ThreatStep, name: "TS3: Malicious connected-app authorization"}
+- {id: ts4, type: ThreatStep, name: "TS4: Access to Salesforce data"}
+- {id: ts5, type: ThreatStep, name: "TS5: API-driven bulk exfiltration"}
+- {id: t1, type: TTP, name: T1598.004, external_id: T1598.004}
+- {id: t2, type: TTP, name: T1078.004, external_id: T1078.004}
+- {id: t3, type: TTP, name: T1671, external_id: T1671}
+- {id: t4, type: TTP, name: T1213.004, external_id: T1213.004}
+- {id: t5, type: TTP, name: T1048, external_id: T1048}
+- {id: sec, type: Sector, name: Undisclosed sector}
+- {id: ctry, type: HomeCountry, name: Undisclosed country}
+- {id: ut, type: UserType, name: Employee}
+- {id: sfa, type: Application, name: Salesforce}
+- {id: brw, type: ApplicationInstance, name: Web browser instance}
+- {id: brwa, type: Application, name: Web browser}
+
+relationships:
+- {type: hasBusinessRequirement, source: org, target: br}
+- {type: drivesSecurityRequirement, source: br, target: asr}
+- {type: implementationOf, source: asr, target: conf}
+- {type: hasSecurityRequirement, source: data, target: asr}
+- {type: manages, source: org, target: infra}
+- {type: madeBy, source: infra, target: n1}
+- {type: madeBy, source: infra, target: n2}
+- {type: usedBy, source: infra, target: u1}
+- {type: hasAccount, source: u1, target: dacc}
+- {type: grantsAccessTo, source: dacc, target: n1, privilege_level: pl-user}
+- {type: hasAccount, source: u1, target: acc}
+- {type: grantsAccessTo, source: acc, target: sf, privilege_level: pl-user}
+- {type: affects, source: hv, target: u1}
+- {type: hasNodeType, source: n1, target: nt1}
+- {type: hasNodeType, source: n2, target: nt2}
+- {type: runsApp, source: n2, target: sf}
+- {type: hostsResource, source: n2, target: data}
+- {type: affects, source: cv, target: sf}
+- {type: isSource, source: n1, target: csf}
+- {type: isDestination, source: n2, target: csf}
+- {type: hasDestinationPort, source: csf, target: p443}
+- {type: isSource, source: n2, target: cout}
+- {type: hasDestinationPort, source: cout, target: p443}
+- {type: alias, source: actor, target: alias}
+- {type: relatedTo, source: actor, target: adv}
+- {type: hasAdversaryType, source: adv, target: advt}
+- {type: initiates, source: actor, target: threat}
+- {type: partOf, source: threat, target: camp}
+- {type: startsWith, source: threat, target: ts1}
+- {type: followedBy, source: ts1, target: ts2}
+- {type: followedBy, source: ts2, target: ts3}
+- {type: followedBy, source: ts3, target: ts4}
+- {type: followedBy, source: ts4, target: ts5}
+- {type: implements, source: ts1, target: t1}
+- {type: implements, source: ts2, target: t2}
+- {type: implements, source: ts3, target: t3}
+- {type: implements, source: ts4, target: t4}
+- {type: implements, source: ts5, target: t5}
+- {type: exploits, source: ts1, target: hv}
+- {type: exploitsVulnerability, source: t1, target: hv}
+- {type: exploits, source: ts3, target: cv}
+- {type: targetsResource, source: ts4, target: data}
+- {type: targetsResource, source: ts5, target: data}
+- {type: compromises, source: ts5, target: asr}
+- {type: violates, source: t5, target: conf}
+- {type: operatesIn, source: org, target: sec}
+- {type: basedIn, source: org, target: ctry}
+- {type: hasUserType, source: u1, target: ut}
+- {type: hostsResource, source: n2, target: sf}
+- {type: instanceOf, source: sf, target: sfa}
+- {type: runsApp, source: n1, target: brw}
+- {type: hostsResource, source: n1, target: brw}
+- {type: instanceOf, source: brw, target: brwa}

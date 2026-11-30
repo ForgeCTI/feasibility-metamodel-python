@@ -1,0 +1,134 @@
+# CS2 of the paper: instance of the metamodel,
+# generated from the instance figures of the supplementary material. Attribute values are those stated
+# in the paper (figure labels and constraints of the formal patterns).
+metadata:
+  name: Ransomware intrusion with rich evidence
+  description: "Inspired by MITRE ATT&CK Campaign C0015."
+
+entities:
+- {id: pl-user, type: PrivilegeLevel, name: User, rank: 1}
+- {id: org, type: Organization, name: CS2Org}
+- {id: br, type: BusinessRequirement, name: "BR1: Organization data must be protected"}
+- {id: asr1, type: AssetSecurityRequirement, name: "ASR1: Confidentiality of client data"}
+- {id: asr2, type: AssetSecurityRequirement, name: "ASR2: Integrity of client data"}
+- {id: asr3, type: AssetSecurityRequirement, name: "ASR3: Confidentiality of employees data"}
+- {id: asr4, type: AssetSecurityRequirement, name: "ASR4: Integrity of employees data"}
+- {id: conf, type: SecurityRequirement, name: Confidentiality}
+- {id: integ, type: SecurityRequirement, name: Integrity}
+- {id: infra, type: Infrastructure, name: Main-Infra}
+- {id: u1, type: User, name: "U1: Employee 1"}
+- {id: acc, type: Account, name: U1 email account}
+- {id: dacc, type: Account, name: U1 domain account, kind: domain}
+- {id: hv, type: HumanVulnerability, name: Prone to Phishing}
+- {id: n1, type: Node, name: "N1: Workstation"}
+- {id: nt1, type: NodeType, name: Desktop Computer}
+- {id: n2, type: Node, name: "N2: Database Server"}
+- {id: nt2, type: NodeType, name: Database Server}
+- {id: cdb, type: Connection, name: "N1 -> N2 (DB)", scope: internal}
+- {id: p5432, type: Port, name: "5432/TCP", number: 5432, protocol: tcp}
+- {id: csmb, type: Connection, name: "N1 -> N2 (SMB)", scope: internal}
+- {id: p445, type: Port, name: "445/TCP", number: 445, protocol: tcp}
+- {id: cout, type: Connection, name: "N1 -> Internet", scope: outbound}
+- {id: p443, type: Port, name: "443/TCP", number: 443, protocol: tcp}
+- {id: smb, type: ApplicationInstance, name: SMB Service}
+- {id: cv, type: ConfigVulnerability, name: Admin shares exposed}
+- {id: cdata, type: Asset, name: Client Data}
+- {id: edata, type: Asset, name: Employees Data}
+- {id: actor, type: ThreatActor, name: Unknown}
+- {id: threat, type: Threat, name: Ransomware Attack}
+- {id: ts1, type: ThreatStep, name: "TS1: Phishing with Weaponized Document"}
+- {id: ts2, type: ThreatStep, name: "TS2: BazarLoader Execution"}
+- {id: ts3, type: ThreatStep, name: "TS3: Infrastructure Discovery"}
+- {id: ts4, type: ThreatStep, name: "TS4: Lateral Movement via Admin Shares"}
+- {id: ts5, type: ThreatStep, name: "TS5: Ransomware Execution"}
+- {id: t1, type: TTP, name: T1566.001, external_id: T1566.001}
+- {id: t2, type: TTP, name: T1105, external_id: T1105}
+- {id: t3, type: TTP, name: T1018, external_id: T1018}
+- {id: t4, type: TTP, name: T1021.002, external_id: T1021.002}
+- {id: t5, type: TTP, name: T1486, external_id: T1486}
+- {id: wdi, type: AttackToolInstance, name: Weaponized Document}
+- {id: wd, type: AttackTool, name: Office Document}
+- {id: bli, type: AttackToolInstance, name: BazarLoader Instance}
+- {id: bl, type: AttackTool, name: BazarLoader}
+- {id: cti, type: AttackToolInstance, name: Conti Instance}
+- {id: ct, type: AttackTool, name: Conti}
+- {id: sec, type: Sector, name: Undisclosed sector}
+- {id: ctry, type: HomeCountry, name: Undisclosed country}
+- {id: ut, type: UserType, name: Employee}
+- {id: smba, type: Application, name: SMB server}
+- {id: mbox, type: Data, name: U1 mailbox}
+- {id: dt, type: DataType, name: Email}
+
+relationships:
+- {type: hasBusinessRequirement, source: org, target: br}
+- {type: drivesSecurityRequirement, source: br, target: asr1}
+- {type: drivesSecurityRequirement, source: br, target: asr2}
+- {type: drivesSecurityRequirement, source: br, target: asr3}
+- {type: drivesSecurityRequirement, source: br, target: asr4}
+- {type: implementationOf, source: asr1, target: conf}
+- {type: implementationOf, source: asr2, target: integ}
+- {type: implementationOf, source: asr3, target: conf}
+- {type: implementationOf, source: asr4, target: integ}
+- {type: hasSecurityRequirement, source: cdata, target: asr1}
+- {type: hasSecurityRequirement, source: cdata, target: asr2}
+- {type: hasSecurityRequirement, source: edata, target: asr3}
+- {type: hasSecurityRequirement, source: edata, target: asr4}
+- {type: manages, source: org, target: infra}
+- {type: madeBy, source: infra, target: n1}
+- {type: madeBy, source: infra, target: n2}
+- {type: usedBy, source: infra, target: u1}
+- {type: hasAccount, source: u1, target: dacc}
+- {type: grantsAccessTo, source: dacc, target: n1, privilege_level: pl-user}
+- {type: hasAccount, source: u1, target: acc}
+- {type: affects, source: hv, target: u1}
+- {type: hasNodeType, source: n1, target: nt1}
+- {type: hasNodeType, source: n2, target: nt2}
+- {type: isSource, source: n1, target: cdb}
+- {type: isDestination, source: n2, target: cdb}
+- {type: hasDestinationPort, source: cdb, target: p5432}
+- {type: exposesPort, source: n2, target: p5432}
+- {type: isSource, source: n1, target: csmb}
+- {type: isDestination, source: n2, target: csmb}
+- {type: hasDestinationPort, source: csmb, target: p445}
+- {type: exposesPort, source: n2, target: p445}
+- {type: isSource, source: n1, target: cout}
+- {type: hasDestinationPort, source: cout, target: p443}
+- {type: runsApp, source: n2, target: smb}
+- {type: uses, source: smb, target: p445}
+- {type: affects, source: cv, target: smb}
+- {type: hostsResource, source: n2, target: cdata}
+- {type: hostsResource, source: n2, target: edata}
+- {type: initiates, source: actor, target: threat}
+- {type: startsWith, source: threat, target: ts1}
+- {type: followedBy, source: ts1, target: ts2}
+- {type: followedBy, source: ts2, target: ts3}
+- {type: followedBy, source: ts3, target: ts4}
+- {type: followedBy, source: ts4, target: ts5}
+- {type: implements, source: ts1, target: t1}
+- {type: implements, source: ts2, target: t2}
+- {type: implements, source: ts3, target: t3}
+- {type: implements, source: ts4, target: t4}
+- {type: implements, source: ts5, target: t5}
+- {type: exploits, source: ts1, target: hv}
+- {type: exploitsVulnerability, source: t1, target: hv}
+- {type: employs, source: ts1, target: wdi}
+- {type: instanceOf, source: wdi, target: wd}
+- {type: deploys, source: wdi, target: bli}
+- {type: employs, source: ts2, target: bli}
+- {type: instanceOf, source: bli, target: bl}
+- {type: exploits, source: ts4, target: cv}
+- {type: employs, source: ts5, target: cti}
+- {type: instanceOf, source: cti, target: ct}
+- {type: targetsResource, source: ts5, target: cdata}
+- {type: targetsResource, source: ts5, target: edata}
+- {type: compromises, source: ts5, target: asr2}
+- {type: compromises, source: ts5, target: asr4}
+- {type: violates, source: t5, target: integ}
+- {type: operatesIn, source: org, target: sec}
+- {type: basedIn, source: org, target: ctry}
+- {type: hasUserType, source: u1, target: ut}
+- {type: hostsResource, source: n2, target: smb}
+- {type: instanceOf, source: smb, target: smba}
+- {type: grantsAccessTo, source: acc, target: mbox, privilege_level: pl-user}
+- {type: hostsResource, source: n1, target: mbox}
+- {type: hasDataType, source: mbox, target: dt}

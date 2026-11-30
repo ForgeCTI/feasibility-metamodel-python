@@ -1,0 +1,1821 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Python package providing a CTI Metamodel to represent organization, infrastructure, and cyber-threat entities and relationships.">
+      
+      
+      
+      
+        <link rel="prev" href="../metamodel/">
+      
+      
+        <link rel="next" href="../taxonomies/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Schema reference - CTI Feasibility Metamodel</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#schema-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="CTI Feasibility Metamodel" class="md-header__button md-logo" aria-label="CTI Feasibility Metamodel" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            CTI Feasibility Metamodel
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Schema reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="CTI Feasibility Metamodel" class="md-nav__button md-logo" aria-label="CTI Feasibility Metamodel" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    CTI Feasibility Metamodel
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metamodel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metamodel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schema reference
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schema reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Organization
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Organization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#entities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#relationships" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relationships
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#infrastructure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Infrastructure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Infrastructure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#entities_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#relationships_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relationships
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cyber-threat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cyber threat
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Cyber threat">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#entities_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#relationships_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relationships
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../taxonomies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taxonomies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../io/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I/O
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adapters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adapters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../feasibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feasibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/organization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/infrastructure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Infrastructure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/cyberThreat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cyber Threat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#organization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Organization
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Organization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#entities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#relationships" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relationships
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#infrastructure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Infrastructure
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Infrastructure">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#entities_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#relationships_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relationships
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cyber-threat" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cyber threat
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Cyber threat">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#entities_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Entities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#relationships_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relationships
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="schema-reference">Schema reference</h1>
+<p>Generated by <code>scripts/generate_schema_docs.py</code> from the registry; do not edit by hand.
+The same information is printed by <code>metamodel schema</code> (add <code>--json</code> for machine-readable output).</p>
+<p>Multiplicities are written at the source and target ends of each association, as in the paper:
+<code>A [m] --label--&gt; [n] B</code> means that each <code>B</code> is related to <code>m</code> instances of <code>A</code> and each <code>A</code> to <code>n</code> instances of <code>B</code>.
+Associations with the same label and source but several target types (e.g. <code>protects</code>) are implemented by one
+class per target type; their target multiplicity is validated on the union of the classes.</p>
+<h2 id="organization">Organization</h2>
+<h3 id="entities">Entities</h3>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Superclass</th>
+<th>Knowledge</th>
+<th>Attributes</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Organization</code></td>
+<td>—</td>
+<td>a-priori, instance-specific</td>
+<td><code>legal_name</code>: str, <code>short_name</code>: str, <code>website</code>: str, <code>organization_size</code>: str, <code>criticality</code>: str, <code>maturity_level</code>: str</td>
+<td>Represents the Organization entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>Sector</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>sector_code</code>: str, <code>sector_standard</code>: str, <code>sector_standard_version</code>: str</td>
+<td>Represents the Sector entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>HomeCountry</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>iso2_code</code>: str, <code>iso3_code</code>: str, <code>region</code>: str</td>
+<td>Represents the HomeCountry entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>InternationalBody</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>acronym</code>: str</td>
+<td>Represents the InternationalBody entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>BusinessRequirement</code></td>
+<td>—</td>
+<td>a-priori, instance-specific</td>
+<td><code>priority</code>: str</td>
+<td>Represents the BusinessRequirement entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>SecurityRequirement</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>requirement_type</code>: str</td>
+<td>Represents a security requirement based on the CIA triad.</td>
+</tr>
+<tr>
+<td><code>Asset</code></td>
+<td><code>Resource</code></td>
+<td>a-priori, instance-specific</td>
+<td>—</td>
+<td>Resource with an associated asset security requirement.</td>
+</tr>
+<tr>
+<td><code>AssetSecurityRequirement</code></td>
+<td>—</td>
+<td>a-priori, instance-specific</td>
+<td>—</td>
+<td>Represents the AssetSecurityRequirement entity from the metamodel.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="relationships">Relationships</h3>
+<table>
+<thead>
+<tr>
+<th>Label</th>
+<th>Source [mult.] → [mult.] Target</th>
+<th>Class</th>
+<th>Attributes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>operatesIn</code></td>
+<td><code>Organization</code> [0..<em>] → [1..</em>] <code>Sector</code></td>
+<td><code>operatesIn</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>basedIn</code></td>
+<td><code>Organization</code> [0..<em>] → [1..</em>] <code>HomeCountry</code></td>
+<td><code>basedIn</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>partOf</code></td>
+<td><code>HomeCountry</code> [1..<em>] → [0..</em>] <code>InternationalBody</code></td>
+<td><code>countryPartOf</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>hasBusinessRequirement</code></td>
+<td><code>Organization</code> [1] → [1..*] <code>BusinessRequirement</code></td>
+<td><code>hasBusinessRequirement</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>drivesSecurityRequirement</code></td>
+<td><code>BusinessRequirement</code> [1] → [1..*] <code>AssetSecurityRequirement</code></td>
+<td><code>drivesSecurityRequirement</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>hasSecurityRequirement</code></td>
+<td><code>Asset</code> [1] → [1..*] <code>AssetSecurityRequirement</code></td>
+<td><code>hasSecurityRequirement</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>implementationOf</code></td>
+<td><code>AssetSecurityRequirement</code> [0..*] → [1] <code>SecurityRequirement</code></td>
+<td><code>implementsRequirement</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="infrastructure">Infrastructure</h2>
+<h3 id="entities_1">Entities</h3>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Superclass</th>
+<th>Knowledge</th>
+<th>Attributes</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Infrastructure</code></td>
+<td>—</td>
+<td>a-priori, instance-specific</td>
+<td><code>environment_type</code>: str, <code>scope</code>: str</td>
+<td>Represents the Infrastructure entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>Node</code></td>
+<td>—</td>
+<td>a-priori, instance-specific</td>
+<td><code>hostname</code>: str, <code>ip_addresses</code>: list, <code>mac_addresses</code>: list, <code>fqdn</code>: str</td>
+<td>Represents the Node entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>NodeType</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>category</code>: str</td>
+<td>Represents the NodeType entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>Port</code></td>
+<td>—</td>
+<td>a-priori, instance-specific</td>
+<td><code>number</code>: int, <code>protocol</code>: str, <code>service_name</code>: str, <code>state</code>: str</td>
+<td>Represents the Port entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>Connection</code></td>
+<td>—</td>
+<td>a-priori, instance-specific</td>
+<td><code>protocol</code>: str, <code>encrypted</code>: bool, <code>allowed</code>: bool, <code>scope</code>: str</td>
+<td>Represents the Connection entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>Resource</code></td>
+<td>—</td>
+<td>a-priori, instance-specific</td>
+<td>—</td>
+<td>Element hosted, processed, accessed, or acted upon within the infrastructure (abstract: specialized by Code, Data, and Asset).</td>
+</tr>
+<tr>
+<td><code>Code</code></td>
+<td><code>Resource</code></td>
+<td>a-priori, instance-specific</td>
+<td><code>language</code>: str, <code>version</code>: str, <code>repository_url</code>: str</td>
+<td>Identifiable unit of IT execution, such as a service, daemon, or application runtime.</td>
+</tr>
+<tr>
+<td><code>Data</code></td>
+<td><code>Resource</code></td>
+<td>a-priori, instance-specific</td>
+<td><code>format</code>: str</td>
+<td>Digital content stored, processed, or transmitted within the infrastructure (formerly Information).</td>
+</tr>
+<tr>
+<td><code>DataType</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>category</code>: str</td>
+<td>Classification of data, such as credentials or personal data (formerly InformationType).</td>
+</tr>
+<tr>
+<td><code>User</code></td>
+<td>—</td>
+<td>a-priori, instance-specific</td>
+<td><code>username</code>: str, <code>email</code>: str, <code>role</code>: str, <code>mfa_enabled</code>: bool</td>
+<td>Represents the User entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>UserType</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>privilege_level</code>: str</td>
+<td>Represents the UserType entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>Account</code></td>
+<td>—</td>
+<td>a-priori, instance-specific</td>
+<td><code>kind</code>: str, <code>username</code>: str, <code>enabled</code>: bool</td>
+<td>Identity through which a user authenticates; it grants access to nodes and resources.</td>
+</tr>
+<tr>
+<td><code>PrivilegeLevel</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>rank</code>: int</td>
+<td>Ordered privilege level (e.g. standard user &lt; administrator &lt; system); association class of grantsAccessTo.</td>
+</tr>
+<tr>
+<td><code>Application</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>vendor</code>: str, <code>product</code>: str, <code>version</code>: str, <code>cpe</code>: str</td>
+<td>Represents the Application entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>ApplicationInstance</code></td>
+<td><code>Code</code></td>
+<td>a-priori, instance-specific</td>
+<td><code>language</code>: str, <code>version</code>: str, <code>repository_url</code>: str, <code>runtime_state</code>: str, <code>role</code>: str</td>
+<td>Instance of an Application running on a node.</td>
+</tr>
+<tr>
+<td><code>OS</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>vendor</code>: str, <code>product</code>: str, <code>version</code>: str, <code>cpe</code>: str, <code>family</code>: str</td>
+<td>Represents the OS entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>OSInstance</code></td>
+<td><code>Code</code></td>
+<td>a-priori, instance-specific</td>
+<td><code>language</code>: str, <code>version</code>: str, <code>repository_url</code>: str, <code>build</code>: str, <code>patch_level</code>: str, <code>support_status</code>: str</td>
+<td>Instance of an operating system running on a node.</td>
+</tr>
+<tr>
+<td><code>SecurityControl</code></td>
+<td>—</td>
+<td>a-priori, instance-specific</td>
+<td><code>status</code>: str</td>
+<td>Deployed defensive measure, e.g. the MFA enforced on the mailbox accounts.</td>
+</tr>
+<tr>
+<td><code>SecurityControlType</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>external_id</code>: str, <code>catalogue</code>: str</td>
+<td>Generic type of defensive measure, e.g. phishing-resistant MFA (from D3FEND or NIST SP 800-53).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="relationships_1">Relationships</h3>
+<table>
+<thead>
+<tr>
+<th>Label</th>
+<th>Source [mult.] → [mult.] Target</th>
+<th>Class</th>
+<th>Attributes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>manages</code></td>
+<td><code>Organization</code> [1] → [1..*] <code>Infrastructure</code></td>
+<td><code>manages</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>madeBy</code></td>
+<td><code>Infrastructure</code> [1] → [1..*] <code>Node</code></td>
+<td><code>madeBy</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>usedBy</code></td>
+<td><code>Infrastructure</code> [1..<em>] → [1..</em>] <code>User</code></td>
+<td><code>usedBy</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>hasNodeType</code></td>
+<td><code>Node</code> [0..*] → [1] <code>NodeType</code></td>
+<td><code>hasNodeType</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runsOS</code></td>
+<td><code>Node</code> [1] → [0..1] <code>OSInstance</code></td>
+<td><code>runsOS</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runsApp</code></td>
+<td><code>Node</code> [1] → [0..*] <code>ApplicationInstance</code></td>
+<td><code>runsApp</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>runs</code></td>
+<td><code>Node</code> [0..1] → [0..*] <code>Node</code></td>
+<td><code>runs</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>hostsResource</code></td>
+<td><code>Node</code> [1..<em>] → [1..</em>] <code>Resource</code></td>
+<td><code>hostsResource</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>exposesPort</code></td>
+<td><code>Node</code> [0..1] → [0..*] <code>Port</code></td>
+<td><code>exposesPort</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>isSource</code></td>
+<td><code>Node</code> [0..1] → [0..*] <code>Connection</code></td>
+<td><code>isSource</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>isDestination</code></td>
+<td><code>Node</code> [0..1] → [0..*] <code>Connection</code></td>
+<td><code>isDestination</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>hasDestinationPort</code></td>
+<td><code>Connection</code> [0..*] → [1] <code>Port</code></td>
+<td><code>hasDestinationPort</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>uses</code></td>
+<td><code>ApplicationInstance</code> [0..1] → [0..*] <code>Port</code></td>
+<td><code>uses</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>instanceOf</code></td>
+<td><code>ApplicationInstance</code> [0..*] → [1] <code>Application</code></td>
+<td><code>applicationInstanceOf</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>instanceOf</code></td>
+<td><code>OSInstance</code> [0..*] → [1] <code>OS</code></td>
+<td><code>osInstanceOf</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>hasUserType</code></td>
+<td><code>User</code> [0..*] → [1] <code>UserType</code></td>
+<td><code>hasUserType</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>hasAccount</code></td>
+<td><code>User</code> [1] → [0..*] <code>Account</code></td>
+<td><code>hasAccount</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>grantsAccessTo</code></td>
+<td><code>Account</code> [0..<em>] → [1..</em>] <code>Node</code></td>
+<td><code>grantsAccessToNode</code></td>
+<td><code>privilege_level</code>: PrivilegeLevel</td>
+</tr>
+<tr>
+<td><code>grantsAccessTo</code></td>
+<td><code>Account</code> [0..<em>] → [1..</em>] <code>Resource</code></td>
+<td><code>grantsAccessToResource</code></td>
+<td><code>privilege_level</code>: PrivilegeLevel</td>
+</tr>
+<tr>
+<td><code>requiresPrivilegeLevel</code></td>
+<td><code>Resource</code> [0..*] → [0..1] <code>PrivilegeLevel</code></td>
+<td><code>requiresPrivilegeLevel</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>hasDataType</code></td>
+<td><code>Data</code> [0..*] → [1] <code>DataType</code></td>
+<td><code>hasDataType</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>instanceOf</code></td>
+<td><code>SecurityControl</code> [0..*] → [1] <code>SecurityControlType</code></td>
+<td><code>securityControlInstanceOf</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>protects</code></td>
+<td><code>SecurityControl</code> [0..<em>] → [0..</em>] <code>Node</code></td>
+<td><code>protectsNode</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>protects</code></td>
+<td><code>SecurityControl</code> [0..<em>] → [0..</em>] <code>User</code></td>
+<td><code>protectsUser</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>protects</code></td>
+<td><code>SecurityControl</code> [0..<em>] → [0..</em>] <code>Account</code></td>
+<td><code>protectsAccount</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>protects</code></td>
+<td><code>SecurityControl</code> [0..<em>] → [0..</em>] <code>Resource</code></td>
+<td><code>protectsResource</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>mitigates</code></td>
+<td><code>SecurityControl</code> [0..<em>] → [0..</em>] <code>Vulnerability</code></td>
+<td><code>mitigates</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>counters</code></td>
+<td><code>SecurityControlType</code> [0..<em>] → [0..</em>] <code>TTP</code></td>
+<td><code>counters</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="cyber-threat">Cyber threat</h2>
+<h3 id="entities_2">Entities</h3>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Superclass</th>
+<th>Knowledge</th>
+<th>Attributes</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ThreatActor</code></td>
+<td>—</td>
+<td>a-posteriori</td>
+<td><code>aliases</code>: list, <code>motivation</code>: str, <code>sophistication</code>: str, <code>country</code>: str</td>
+<td>Represents the ThreatActor entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>Adversary</code></td>
+<td>—</td>
+<td>a-posteriori</td>
+<td><code>objective</code>: str, <code>capability_level</code>: str</td>
+<td>Represents the Adversary entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>AdversaryType</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>category</code>: str</td>
+<td>Represents the AdversaryType entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>Expertise</code></td>
+<td>—</td>
+<td>a-posteriori</td>
+<td><code>level</code>: str, <code>domain</code>: str</td>
+<td>Represents the Expertise entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>Threat</code></td>
+<td>—</td>
+<td>a-posteriori</td>
+<td><code>objective</code>: str, <code>first_seen</code>: str, <code>last_seen</code>: str</td>
+<td>Represents the Threat entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>ThreatStep</code></td>
+<td>—</td>
+<td>a-posteriori</td>
+<td><code>phase</code>: str, <code>objective</code>: str, <code>notes</code>: list, <code>join</code>: str</td>
+<td>Atomic action of a threat: the implementation of a TTP by a specific threat actor.</td>
+</tr>
+<tr>
+<td><code>Campaign</code></td>
+<td>—</td>
+<td>a-posteriori</td>
+<td><code>first_seen</code>: str, <code>last_seen</code>: str, <code>status</code>: str, <code>objective</code>: str</td>
+<td>Represents the Campaign entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>TTP</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>external_id</code>: str, <code>tactic</code>: str, <code>technique</code>: str, <code>subtechnique</code>: str</td>
+<td>Represents the TTP entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>Indicator</code></td>
+<td>—</td>
+<td>a-posteriori</td>
+<td><code>indicator_type</code>: str, <code>value</code>: str, <code>pattern</code>: str, <code>valid_from</code>: str, <code>valid_until</code>: str</td>
+<td>Represents the Indicator entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>Vulnerability</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>external_id</code>: str, <code>severity</code>: str, <code>cvss_score</code>: float</td>
+<td>Represents the Vulnerability entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>SoftwareVulnerability</code></td>
+<td><code>Vulnerability</code></td>
+<td>a-priori, generic</td>
+<td><code>external_id</code>: str, <code>severity</code>: str, <code>cvss_score</code>: float, <code>cve_id</code>: str, <code>cwe_id</code>: str, <code>affected_versions</code>: list</td>
+<td>Represents the SoftwareVulnerability entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>ConfigVulnerability</code></td>
+<td><code>Vulnerability</code></td>
+<td>a-posteriori</td>
+<td><code>external_id</code>: str, <code>severity</code>: str, <code>cvss_score</code>: float, <code>misconfiguration_type</code>: str, <code>detectability</code>: str</td>
+<td>Represents the ConfigVulnerability entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>HumanVulnerability</code></td>
+<td><code>Vulnerability</code></td>
+<td>a-posteriori</td>
+<td><code>external_id</code>: str, <code>severity</code>: str, <code>cvss_score</code>: float, <code>vulnerability_type</code>: str</td>
+<td>Represents the HumanVulnerability entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>AttackTool</code></td>
+<td>—</td>
+<td>a-priori, generic</td>
+<td><code>aliases</code>: list, <code>tool_type</code>: str, <code>capabilities</code>: list</td>
+<td>Represents the AttackTool entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>AttackToolInstance</code></td>
+<td>—</td>
+<td>a-posteriori</td>
+<td><code>observed_version</code>: str, <code>hashes</code>: list, <code>first_seen</code>: str, <code>last_seen</code>: str</td>
+<td>Represents the AttackToolInstance entity from the metamodel.</td>
+</tr>
+<tr>
+<td><code>AttackToolConfiguration</code></td>
+<td>—</td>
+<td>a-posteriori</td>
+<td><code>configuration_type</code>: str, <code>parameters</code>: dict, <code>persistence_enabled</code>: bool, <code>stealth_level</code>: str</td>
+<td>Represents the AttackToolConfiguration entity from the metamodel.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="relationships_2">Relationships</h3>
+<table>
+<thead>
+<tr>
+<th>Label</th>
+<th>Source [mult.] → [mult.] Target</th>
+<th>Class</th>
+<th>Attributes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>initiates</code></td>
+<td><code>ThreatActor</code> [1] → [0..*] <code>Threat</code></td>
+<td><code>initiates</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>relatedTo</code></td>
+<td><code>ThreatActor</code> [1..<em>] → [0..</em>] <code>Adversary</code></td>
+<td><code>relatedTo</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>hasExpertise</code></td>
+<td><code>ThreatActor</code> [0..*] → [0..1] <code>Expertise</code></td>
+<td><code>hasExpertise</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>alias</code></td>
+<td><code>ThreatActor</code> [0..<em>] → [0..</em>] <code>ThreatActor</code></td>
+<td><code>aliasOf</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>hasAdversaryType</code></td>
+<td><code>Adversary</code> [0..<em>] → [1..</em>] <code>AdversaryType</code></td>
+<td><code>hasAdversaryType</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>partOf</code></td>
+<td><code>Threat</code> [1..*] → [0..1] <code>Campaign</code></td>
+<td><code>threatPartOf</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>startsWith</code></td>
+<td><code>Threat</code> [0..<em>] → [1..</em>] <code>ThreatStep</code></td>
+<td><code>startsWith</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>focusesOn</code></td>
+<td><code>Campaign</code> [0..<em>] → [0..</em>] <code>Sector</code></td>
+<td><code>targetsSector</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>focusesOn</code></td>
+<td><code>Campaign</code> [0..<em>] → [0..</em>] <code>HomeCountry</code></td>
+<td><code>focusesOnCountry</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>focusesOn</code></td>
+<td><code>Campaign</code> [0..<em>] → [0..</em>] <code>InternationalBody</code></td>
+<td><code>targetsInternationalBody</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>followedBy</code></td>
+<td><code>ThreatStep</code> [0..<em>] → [0..</em>] <code>ThreatStep</code></td>
+<td><code>followedBy</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>implements</code></td>
+<td><code>ThreatStep</code> [0..*] → [1] <code>TTP</code></td>
+<td><code>implementsTTP</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>exploits</code></td>
+<td><code>ThreatStep</code> [0..<em>] → [0..</em>] <code>Vulnerability</code></td>
+<td><code>exploits</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>targetsResource</code></td>
+<td><code>ThreatStep</code> [0..<em>] → [0..</em>] <code>Resource</code></td>
+<td><code>targetsResource</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>compromises</code></td>
+<td><code>ThreatStep</code> [0..<em>] → [0..</em>] <code>AssetSecurityRequirement</code></td>
+<td><code>compromises</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>employs</code></td>
+<td><code>ThreatStep</code> [0..<em>] → [0..</em>] <code>AttackToolInstance</code></td>
+<td><code>employsTool</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>exploitsVulnerability</code></td>
+<td><code>TTP</code> [0..<em>] → [0..</em>] <code>Vulnerability</code></td>
+<td><code>exploitsVulnerability</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>violates</code></td>
+<td><code>TTP</code> [0..<em>] → [0..</em>] <code>SecurityRequirement</code></td>
+<td><code>violates</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>instanceOf</code></td>
+<td><code>AttackToolInstance</code> [0..*] → [1] <code>AttackTool</code></td>
+<td><code>toolInstanceOf</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>hasConfig</code></td>
+<td><code>AttackToolInstance</code> [0..<em>] → [0..</em>] <code>AttackToolConfiguration</code></td>
+<td><code>hasConfig</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>deploys</code></td>
+<td><code>AttackToolInstance</code> [0..<em>] → [0..</em>] <code>AttackToolInstance</code></td>
+<td><code>deploysTool</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>produces</code></td>
+<td><code>AttackToolInstance</code> [0..1] → [0..*] <code>Indicator</code></td>
+<td><code>producesIndicator</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>associatedTo</code></td>
+<td><code>Indicator</code> [0..*] → [0..1] <code>AttackToolInstance</code></td>
+<td><code>associatedToTool</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>requires</code></td>
+<td><code>AttackTool</code> [0..<em>] → [0..</em>] <code>AttackToolConfiguration</code></td>
+<td><code>requiresConfig</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>requiresExpertise</code></td>
+<td><code>AttackTool</code> [0..*] → [0..1] <code>Expertise</code></td>
+<td><code>requiresExpertise</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>affects</code></td>
+<td><code>HumanVulnerability</code> [0..<em>] → [1..</em>] <code>User</code></td>
+<td><code>affectsUser</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>affects</code></td>
+<td><code>ConfigVulnerability</code> [0..<em>] → [1..</em>] <code>Code</code></td>
+<td><code>affectsCode</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>affects</code></td>
+<td><code>ConfigVulnerability</code> [0..<em>] → [1..</em>] <code>Account</code></td>
+<td><code>affectsAccount</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>affects</code></td>
+<td><code>SoftwareVulnerability</code> [0..<em>] → [1..</em>] <code>OS</code></td>
+<td><code>affectsOS</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>affects</code></td>
+<td><code>SoftwareVulnerability</code> [0..<em>] → [1..</em>] <code>Application</code></td>
+<td><code>affectsApplication</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

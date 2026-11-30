@@ -1,0 +1,74 @@
+"""Feasibility evaluation with Cypher queries (metamodel.feasibility)."""
+from pathlib import Path
+
+import pytest
+
+from metamodel.core.Exceptions import ParseError
+from metamodel.feasibility import Outcome, evaluateFeasibility, loadPatterns, patterns_from_data
+from metamodel.feasibility.cypher import match_query
+from metamodel.feasibility.evaluator import _combine, _type_complete
+from metamodel.io.variants import loadVariant
+from metamodel.io.yamlParser import loadYamlScenario
+
+CASES = Path(__file__).resolve().parents[1] / "case_studies"
+NAMES = ["motivating_example", "cs1", "cs2", "cs3", "cs4", "cs5"]
+
+def test_every_case_has_patterns_for_its_steps():
+    for name in NAMES:
+        patterns = loadPatterns(CASES / name / "feasibility.yaml")
+        steps = {e.id for e in loadYamlScenario(CASES / name / "scenario.yaml").entities if e.type == "ThreatStep"}
+        assert set(patterns) == steps, name
+
+
+def test_match_query_is_typed_and_restricted():
+    p = loadPatterns(CASES / "cs1" / "feasibility.yaml")["ts3"]
+    query = match_query(p, restricted=["n"])
+    assert "(s:Entity:ThreatStep {id: $step})-[:implements]->(t:Entity:TTP {external_id: $ttp})" in query
+    assert "(n)-[:runsApp]->(x)" in query and "n.id IN $allowed_n" in query
+    assert query.endswith("RETURN DISTINCT n.id AS n, x.id AS x")
+
+
+def test_pattern_errors():
+    with pytest.raises(ParseError):
+        patterns_from_data({"steps": {"ts1": {"ttp": "T1", "variables": {"n": "Node"}, "edges": [["runsApp", "n", "x"]]}}})
+    with pytest.raises(ParseError):
+        patterns_from_data({"steps": {"ts1": {"ttp": "T1", "variables": {"v": "SoftwareVulnerability"}, "bound": ["v"]}}})
+    with pytest.raises(ParseError):
+        patterns_from_data({"steps": {"ts1": {"ttp": "T1", "bogus": 1}}})
+
+
+def test_completeness_of_types_and_kleene_combination():
+    assert _type_complete("ApplicationInstance", {"Code"})
+    assert not _type_complete("Code", {"ApplicationInstance"})
+    assert _type_complete("Code", {"ApplicationInstance", "OSInstance"})
+    u, f, n = Outcome.UNDETERMINED, Outcome.FEASIBLE, Outcome.NOT_FEASIBLE
+    assert _combine([f, u], "AND") == u and _combine([n, u], "OR") == u and _combine([], None) == f
+
+
+@pytest.fixture(scope="module")
+def falkordb(tmp_path_factory):
+    pytest.importorskip("redislite.falkordb_client")
+    from redislite.falkordb_client import FalkorDB
+    return FalkorDB(str(tmp_path_factory.mktemp("falkordb") / "db"))
+
+
+@pytest.mark.parametrize("variant", [False, True])
+@pytest.mark.parametrize("name", NAMES)
+def test_outcomes_match_the_paper(falkordb, name, variant):
+    import yaml
+
+    from metamodel.feasibility.backends import FalkorRunner, loadModel, withoutInferred
+
+    folder = CASES / name
+    model = loadVariant(folder / "scenario.yaml", folder / "variant.yaml") if variant else loadYamlScenario(folder / "scenario.yaml")
+    patterns = loadPatterns(folder / "feasibility.yaml")
+    removed = withoutInferred(model, patterns)
+    runner = FalkorRunner(falkordb.select_graph(f"{name}_{variant}"))
+    loadModel(runner, model)
+    results = evaluateFeasibility(runner, patterns, model.metadata.get("completeness") or [], write=True)
+    expected = yaml.safe_load((folder / "feasibility.yaml").read_text())["expected"]["variant" if variant else "scenario"]
+    assert {r.step: r.outcome.label for r in results} == expected
+    if not variant:
+        # the evaluation infers again the edges drawn in the instance figures
+        written = runner.run("MATCH (s:ThreatStep)-[r]->(x) WHERE r.inferred = true RETURN s.id AS s, type(r) AS l, x.id AS x")
+        assert {(r.source_entity.id, r.get_label(), r.target_entity.id) for r in removed} <= {(w["s"], w["l"], w["x"]) for w in written}

@@ -1,0 +1,7 @@
+# Negative variant of CS1 (Table 6 of the paper): TS2 (T1190) is not feasible.
+name: CS1 negative variant
+description: The JBoss instance on N1 is updated to a version outside the range affected by the vulnerability, and the application inventory is declared complete.
+metadata:
+  completeness: [ApplicationInstance]
+set:
+  jbi: {version: updated version}

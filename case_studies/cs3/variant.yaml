@@ -1,0 +1,7 @@
+# Negative variant of CS3 (Table 6 of the paper): TS3 (T1671) is not feasible.
+name: CS3 negative variant
+description: Only connected apps approved by an administrator can be authorized, and the Salesforce configuration is declared complete.
+metadata:
+  completeness: [ConfigVulnerability]
+remove:
+  entities: [cv]

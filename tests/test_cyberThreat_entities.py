@@ -179,17 +179,29 @@ def test_threat_accepts_valid_date_combinations(first_seen, last_seen):
 # ThreatStep tests
 
 
-def test_threat_step_condition_getters_return_copies():
-    step = ThreatStep(
-        name="Initial access",
-        preconditions=["Service reachable"],
-        postconditions=["Access obtained"],
-    )
+def test_threat_step_notes_getter_returns_a_copy():
+    step = ThreatStep(name="Initial access", notes=["Precondition: service reachable"])
 
-    step.preconditions.append(123)
-    step.postconditions.append(123)
-    assert step.preconditions == ["Service reachable"]
-    assert step.postconditions == ["Access obtained"]
+    step.notes.append(123)
+    assert step.notes == ["Precondition: service reachable"]
+
+
+def test_threat_step_has_no_condition_attributes():
+    # Preconditions are graph patterns of the TTP (paper, Section 3.7), not step attributes.
+    with pytest.raises(TypeError):
+        ThreatStep(name="Initial access", preconditions=["Service reachable"])
+
+
+def test_legacy_threat_step_conditions_are_moved_to_notes():
+    from metamodel.io import parseScenarioWithReport
+
+    result = parseScenarioWithReport({
+        "entities": [{"id": "s", "type": "ThreatStep", "name": "s",
+                      "preconditions": ["Service reachable"], "postconditions": ["Access obtained"]}],
+        "relationships": [],
+    })
+    assert result.model.get_entity("s").notes == ["Precondition: Service reachable", "Postcondition: Access obtained"]
+    assert any("moved to notes" in warning for warning in result.warnings)
 
 
 # ThreatActor tests
@@ -346,7 +358,7 @@ def test_factory_parse_scenario_preserves_inherited_fields():
 # initiates tests
 
 
-def test_initiates_allows_actor_alias_without_threat():
+def test_initiates_allows_an_alias_without_threats():
     model = Model()
     actor = model.add(ThreatActor(name="Silent Horizon Group"))
     alias = model.add(ThreatActor(name="Ghost Meridian"))
@@ -354,15 +366,11 @@ def test_initiates_allows_actor_alias_without_threat():
     model.add(aliasOf(alias, actor))
     model.add(initiates(actor, threat))
     report = validateCardinalities(model)
-    initiates_errors = [
-        error.message
-        for error in report.errors
-        if error.message.startswith("initiates:")
-    ]
-    assert initiates_errors == []
+    # Paper: ThreatActor --initiates--> Threat is 0..* at the threat end, so an alias need not initiate a threat.
+    assert not [error for error in report.errors if error.message.startswith("initiates:")]
 
 
-def test_initiates_rejects_multiple_threats_per_actor():
+def test_initiates_allows_multiple_threats_per_actor():
     model = Model()
     actor = model.add(ThreatActor(name="Silent Horizon Group"))
     threat1 = model.add(Threat(name="Credential Theft"))
@@ -370,16 +378,12 @@ def test_initiates_rejects_multiple_threats_per_actor():
     model.add(initiates(actor, threat1))
     model.add(initiates(actor, threat2))
     report = validateCardinalities(model)
-    assert not report.is_valid
     initiates_errors = [
         error.message
         for error in report.errors
         if error.message.startswith("initiates:")
     ]
-    assert initiates_errors == [
-        "initiates: ThreatActor 'Silent Horizon Group' "
-        "has 2 target relationship(s); expected 0..1."
-    ]
+    assert initiates_errors == []
 
 
 def test_initiates_rejects_multiple_actors_for_same_threat():

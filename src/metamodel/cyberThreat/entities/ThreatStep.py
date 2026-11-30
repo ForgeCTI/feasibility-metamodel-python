@@ -1,18 +1,20 @@
 from __future__ import annotations
 
 from metamodel.core.BaseEntity import BaseEntity
-from metamodel.core.ValidationUtils import require_optional_list_str, require_optional_str
+from metamodel.core.ValidationUtils import require_allowed, require_optional_list_str, require_optional_str
 
 
 class ThreatStep(BaseEntity):
-    """Represents the ThreatStep entity from the metamodel."""
+    """Atomic action of a threat: the implementation of a TTP by a specific threat actor.
 
-    _domain_attributes = (
-        'phase',
-        'objective',
-        'preconditions',
-        'postconditions',
-    )
+    The precondition of a step is not stored on the step: it is the graph pattern of the
+    TTP the step implements, evaluated over the instance (Section 3.7 of the paper), and
+    the progress of the adversary follows from the feasible steps and their matches.
+    ``notes`` keeps free-text remarks, e.g. the informal precondition reported by CTI.
+    """
+
+    _domain_attributes = ('phase', 'objective', 'notes', 'join')
+    knowledge_class = 'posteriori'
 
     def __init__(
         self,
@@ -20,19 +22,19 @@ class ThreatStep(BaseEntity):
         description: str | None = None,
         phase: str | None = None,
         objective: str | None = None,
-        preconditions: list[str] | None = None,
-        postconditions: list[str] | None = None,
+        notes: list[str] | None = None,
+        join: str = 'AND',
         source: str | None = None,
     ) -> None:
         super().__init__(name=name, description=description, source=source)
         self._phase: str | None
         self._objective: str | None
-        self._preconditions: list[str]
-        self._postconditions: list[str]
+        self._notes: list[str]
+        self._join: str
         self.phase = phase
         self.objective = objective
-        self.preconditions = preconditions
-        self.postconditions = postconditions
+        self.notes = notes
+        self.join = join
 
     @property
     def phase(self) -> str | None:
@@ -51,18 +53,18 @@ class ThreatStep(BaseEntity):
         self._objective = require_optional_str(value, "objective")
 
     @property
-    def preconditions(self) -> list[str]:
-        return list(self._preconditions)
+    def notes(self) -> list[str]:
+        return list(self._notes)
 
-    @preconditions.setter
-    def preconditions(self, value: list[str] | None) -> None:
-        self._preconditions = require_optional_list_str(value, "preconditions")
+    @notes.setter
+    def notes(self, value: list[str] | None) -> None:
+        self._notes = require_optional_list_str(value, "notes")
 
     @property
-    def postconditions(self) -> list[str]:
-        return list(self._postconditions)
+    def join(self) -> str:
+        """How the outcomes of several predecessors are combined: ``AND`` (default) or ``OR``."""
+        return self._join
 
-    @postconditions.setter
-    def postconditions(self, value: list[str] | None) -> None:
-        self._postconditions = require_optional_list_str(value, "postconditions")
-
+    @join.setter
+    def join(self, value: str) -> None:
+        self._join = require_allowed(value, "join", {'AND', 'OR'})

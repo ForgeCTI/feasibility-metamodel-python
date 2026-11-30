@@ -6,9 +6,10 @@ from metamodel.cyberThreat.entities.ThreatStep import ThreatStep
 
 
 class startsWith(BaseRelationship):
-    """Connects Threat to ThreatStep."""
+    """Threat --startsWith--> ThreatStep."""
 
+    label = 'startsWith'
     source_type = Threat
     target_type = ThreatStep
-    source_cardinality = '0..1'
-    target_cardinality = '1'
+    source_cardinality = '0..*'
+    target_cardinality = '1..*'

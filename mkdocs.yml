@@ -13,10 +13,12 @@ nav:
   - Installation: installation.md
   - Quickstart: quickstart.md
   - Metamodel: metamodel.md
+  - Schema reference: schema.md
   - Taxonomies: taxonomies.md
   - Validation: validation.md
   - I/O: io.md
   - Adapters: adapters.md
+  - Feasibility: feasibility.md
   - CLI: cli.md
   - API:
       - Core: api/core.md

@@ -1,0 +1,1168 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A Python package providing a CTI Metamodel to represent organization, infrastructure, and cyber-threat entities and relationships.">
+      
+      
+      
+      
+        <link rel="prev" href="../schema/">
+      
+      
+        <link rel="next" href="../validation/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Taxonomies - CTI Feasibility Metamodel</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/_mkdocstrings.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#taxonomies" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="CTI Feasibility Metamodel" class="md-header__button md-logo" aria-label="CTI Feasibility Metamodel" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            CTI Feasibility Metamodel
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Taxonomies
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="CTI Feasibility Metamodel" class="md-nav__button md-logo" aria-label="CTI Feasibility Metamodel" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    CTI Feasibility Metamodel
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../metamodel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Metamodel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../schema/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Schema reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taxonomies
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Taxonomies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#reference-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reference format
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bundled-taxonomies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bundled taxonomies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#taxonomy-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Taxonomy files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#looking-up-concepts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Looking up concepts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-entities-from-concepts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating entities from concepts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#taxonomies-and-stix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Taxonomies and STIX
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mappings-and-versioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mappings and versioning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recommended-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recommended design
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../io/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    I/O
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adapters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Adapters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../feasibility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feasibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/organization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/infrastructure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Infrastructure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api/cyberThreat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cyber Threat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#reference-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reference format
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#bundled-taxonomies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bundled taxonomies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#taxonomy-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Taxonomy files
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#looking-up-concepts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Looking up concepts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-entities-from-concepts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating entities from concepts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#taxonomies-and-stix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Taxonomies and STIX
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mappings-and-versioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mappings and versioning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recommended-design" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recommended design
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="taxonomies">Taxonomies</h1>
+<p>Taxonomies hold reusable controlled vocabularies (attack tools, ATT&amp;CK techniques, weaknesses,
+platforms, node, user, and data types, sectors, countries, security requirements), kept separate from
+the instances of a scenario.</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Taxonomy concept</td>
+<td>Reusable reference knowledge</td>
+<td><code>attackTools:cobaltStrike</code></td>
+</tr>
+<tr>
+<td>Metamodel entity</td>
+<td>Entity type defined by the metamodel</td>
+<td><code>AttackTool</code></td>
+</tr>
+<tr>
+<td>Scenario instance</td>
+<td>Concrete object in a model</td>
+<td><code>AttackTool(name="Cobalt Strike")</code></td>
+</tr>
+</tbody>
+</table>
+<p>Taxonomy concepts are used to create entities with consistent names and attributes; identifiers from
+external catalogues are kept in entity attributes such as <code>TTP.external_id</code> or
+<code>Vulnerability.external_id</code>. Entities do not store a taxonomy reference (the former <code>taxonomy_ref</code>
+attribute was removed), and the model validators do not check taxonomies.</p>
+<p>Many generic entities correspond to the a-priori, generic knowledge class of the paper
+(<code>knowledge_class == "concept"</code>): <code>TTP</code>, <code>AttackTool</code>, <code>Sector</code>, <code>HomeCountry</code>, <code>NodeType</code>,
+<code>UserType</code>, <code>DataType</code>, <code>OS</code>, <code>Application</code>, <code>SecurityControlType</code>, and others. These are the natural
+candidates for taxonomy-backed instantiation.</p>
+<h2 id="reference-format">Reference format</h2>
+<p>Concepts are addressed as <code>&lt;taxonomy&gt;:&lt;concept&gt;</code>:</p>
+<pre><code class="language-text">attackTools:cobaltStrike
+mitreAttackEnterprise:T1059
+cwe:CWE-79
+sectors:finance
+nodeTypes:webServer
+userTypes:administrator
+dataTypes:credentials
+securityRequirements:confidentiality
+</code></pre>
+<p>The part before <code>:</code> is the taxonomy id, the part after it the concept id. Lookup also accepts a
+concept name or alias (case-insensitive) in place of the id.</p>
+<h2 id="bundled-taxonomies">Bundled taxonomies</h2>
+<pre><code class="language-text">src/metamodel/taxonomies/
+├── Taxonomy.py, TaxonomyConcept.py, TaxonomyMapping.py, TaxonomyRegistry.py
+├── attackTools/       attackTools.yaml
+├── ttps/              mitreAttackEnterprise.yaml
+├── vulnerabilities/   cwe.yaml, capec.yaml
+├── platforms/         operatingSystems.yaml, applications.yaml, cloudServices.yaml
+├── infrastructure/    nodeTypes.yaml, userTypes.yaml, dataTypes.yaml, portTypes.yaml
+└── organization/      sectors.yaml, countries.yaml, internationalBodies.yaml, securityRequirements.yaml
+</code></pre>
+<p>The bundled files are small, illustrative vocabularies (e.g. a few ATT&amp;CK techniques), not complete
+copies of the external catalogues. Loading them requires the <code>[yaml]</code> extra.</p>
+<h2 id="taxonomy-files">Taxonomy files</h2>
+<pre><code class="language-yaml">taxonomy:
+  id: attackTools
+  version: &quot;0.1&quot;
+  source: Project-maintained taxonomy
+  concepts:
+    - id: cobaltStrike
+      name: Cobalt Strike
+      category: command_and_control
+      description: Commercial adversary simulation framework frequently abused by threat actors.
+      aliases: [Beacon]
+      external_references:
+        - {source: MITRE ATT&amp;CK Software, external_id: S0154}
+      tags: []
+      properties: {}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th style="text-align: right;">Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td style="text-align: right;">yes</td>
+<td>Stable concept identifier within the taxonomy</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td style="text-align: right;">no (defaults to <code>id</code>)</td>
+<td>Human-readable name</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td style="text-align: right;">no</td>
+<td>Text description</td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td style="text-align: right;">no</td>
+<td>Category or family</td>
+</tr>
+<tr>
+<td><code>aliases</code></td>
+<td style="text-align: right;">no</td>
+<td>Alternative names, used by lookup</td>
+</tr>
+<tr>
+<td><code>external_references</code></td>
+<td style="text-align: right;">no</td>
+<td>References to external catalogues</td>
+</tr>
+<tr>
+<td><code>tags</code></td>
+<td style="text-align: right;">no</td>
+<td>Labels for filtering</td>
+</tr>
+<tr>
+<td><code>properties</code></td>
+<td style="text-align: right;">no</td>
+<td>Taxonomy-specific fields</td>
+</tr>
+</tbody>
+</table>
+<h2 id="looking-up-concepts">Looking up concepts</h2>
+<pre><code class="language-python">from metamodel.taxonomies.TaxonomyRegistry import TaxonomyRegistry
+
+taxonomies = TaxonomyRegistry.load_default()      # all bundled files
+print(sorted(taxonomies.taxonomies))
+
+tool = taxonomies.resolve(&quot;attackTools:cobaltStrike&quot;)
+print(tool.name, tool.aliases, tool.external_references)
+
+assert taxonomies.resolve(&quot;attackTools:Beacon&quot;) is tool   # alias lookup
+assert not taxonomies.contains(&quot;attackTools:unknownTool&quot;)
+</code></pre>
+<p><code>resolve</code> returns <code>None</code> for malformed or unknown references, and <code>contains</code> returns whether a
+reference resolves. Additional taxonomies can be registered with
+<code>taxonomies.register(Taxonomy.from_dict(data))</code>.</p>
+<h2 id="creating-entities-from-concepts">Creating entities from concepts</h2>
+<pre><code class="language-python">from metamodel.core.Model import Model
+from metamodel.cyberThreat.entities.AttackTool import AttackTool
+from metamodel.cyberThreat.entities.TTP import TTP
+
+model = Model()
+
+concept = taxonomies.resolve(&quot;attackTools:cobaltStrike&quot;)
+cobalt_strike = model.add(AttackTool(
+    name=concept.name,
+    description=concept.description,
+    aliases=concept.aliases,
+    tool_type=concept.category,
+    source=&quot;attackTools:cobaltStrike&quot;,               # provenance of the instance
+))
+
+technique = taxonomies.resolve(&quot;mitreAttackEnterprise:T1059&quot;)
+ttp = model.add(TTP(name=technique.name, external_id=technique.id))
+</code></pre>
+<p>The generic concept and the concrete observation remain distinct entities linked by the metamodel:</p>
+<pre><code class="language-python">from metamodel.cyberThreat.entities.AttackToolInstance import AttackToolInstance
+from metamodel.cyberThreat.rels.toolInstanceOf import toolInstanceOf
+
+beacon = model.add(AttackToolInstance(name=&quot;Beacon observed in case study 1&quot;, observed_version=&quot;4.9&quot;))
+model.add(toolInstanceOf(beacon, cobalt_strike))
+</code></pre>
+<p>The same concept can thus be reused across many scenarios, while each scenario records its own
+instances (an a-posteriori observation, here).</p>
+<h2 id="taxonomies-and-stix">Taxonomies and STIX</h2>
+<p>The STIX parser maps STIX objects to native entities where a clear correspondence exists
+(<code>attack-pattern</code> to <code>TTP</code>, <code>tool</code> and <code>malware</code> to <code>AttackTool</code>, <code>vulnerability</code> to
+<code>Vulnerability</code>, ...). External references of STIX objects (e.g. <code>mitre-attack</code>/<code>T1059</code>) are kept in
+the entity's <code>external_id</code>, which can be looked up in a taxonomy when one is available.</p>
+<h2 id="mappings-and-versioning">Mappings and versioning</h2>
+<p><code>TaxonomyMapping(entity_type, taxonomy_id)</code> records which taxonomy provides the concepts of an
+entity type (e.g. <code>AttackTool</code> → <code>attackTools</code>). Taxonomies carry a <code>version</code>; keep concept ids stable
+once published, mark superseded concepts instead of deleting them, and record the version used by a case study for reproducibility.</p>
+<h2 id="recommended-design">Recommended design</h2>
+<p>Prefer stable ids, concise names, explicit categories, aliases for CTI naming variation, external
+references, and version metadata. Avoid using descriptions as ids, mixing scenario-specific
+observations with reusable concepts, and encoding in a taxonomy relationships that belong to the
+metamodel.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": [], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>

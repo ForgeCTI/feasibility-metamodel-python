@@ -1,0 +1,108 @@
+# CS1 of the paper: instance of the metamodel,
+# generated from the instance figures of the supplementary material. Attribute values are those stated
+# in the paper (figure labels and constraints of the formal patterns).
+metadata:
+  name: APT espionage against a regulated sector
+  description: "Inspired by MITRE ATT&CK Campaign C0014 (Operation Wocao)."
+
+entities:
+- {id: org, type: Organization, name: FinOrg}
+- {id: de, type: HomeCountry, name: Germany}
+- {id: nato, type: InternationalBody, name: NATO, acronym: NATO}
+- {id: eu, type: InternationalBody, name: European Union, acronym: EU}
+- {id: fin, type: Sector, name: Finance}
+- {id: infra, type: Infrastructure, name: Prod-Infra}
+- {id: n1, type: Node, name: "N1: Web Server"}
+- {id: nt, type: NodeType, name: Web Application Server}
+- {id: jbi, type: ApplicationInstance, name: JBoss Server Instance, version: affected version, role: web server}
+- {id: jb, type: Application, name: JBoss Server}
+- {id: jv, type: SoftwareVulnerability, name: JBoss Vulnerability, affected_versions: [affected version]}
+- {id: osi, type: OSInstance, name: Windows Server Instance}
+- {id: os, type: OS, name: Windows Server, family: windows}
+- {id: port, type: Port, name: "8080/TCP", number: 8080, protocol: tcp}
+- {id: conn, type: Connection, name: "Internet -> N1", scope: inbound}
+- {id: data, type: Asset, name: Client Data}
+- {id: asr, type: AssetSecurityRequirement, name: "ASR1: Client data must remain confidential"}
+- {id: br, type: BusinessRequirement, name: "BR1: Sensitive data must remain confidential"}
+- {id: conf, type: SecurityRequirement, name: Confidentiality}
+- {id: actor, type: ThreatActor, name: APT20}
+- {id: exp, type: Expertise, name: Expert}
+- {id: adv, type: Adversary, name: China-backed Group}
+- {id: advt, type: AdversaryType, name: State-sponsored actor}
+- {id: threat, type: Threat, name: Attack against Organization}
+- {id: camp, type: Campaign, name: Operation Wocao}
+- {id: ts1, type: ThreatStep, name: "TS1: Active Recon"}
+- {id: ts2, type: ThreatStep, name: "TS2: Exploit JBoss Vulnerability"}
+- {id: ts3, type: ThreatStep, name: "TS3: Upload Webshell"}
+- {id: ts4, type: ThreatStep, name: "TS4: Custom Backdoor"}
+- {id: ts5, type: ThreatStep, name: "TS5: Collect Client Data"}
+- {id: t1, type: TTP, name: T1595, external_id: T1595}
+- {id: t2, type: TTP, name: T1190, external_id: T1190}
+- {id: t3, type: TTP, name: T1505.003, external_id: T1505.003}
+- {id: t4, type: TTP, name: T1059.001, external_id: T1059.001}
+- {id: t5, type: TTP, name: T1005, external_id: T1005}
+- {id: jexi, type: AttackToolInstance, name: JexBoss Instance}
+- {id: jex, type: AttackTool, name: JexBoss}
+- {id: psi, type: AttackToolInstance, name: PowerShell Instance}
+- {id: ps, type: AttackTool, name: PowerShell}
+- {id: xsi, type: AttackToolInstance, name: XServer Instance}
+- {id: xs, type: AttackTool, name: XServer}
+- {id: u1, type: User, name: "U1: Employee"}
+- {id: ut, type: UserType, name: Employee}
+
+relationships:
+- {type: basedIn, source: org, target: de}
+- {type: partOf, source: de, target: nato}
+- {type: partOf, source: de, target: eu}
+- {type: operatesIn, source: org, target: fin}
+- {type: manages, source: org, target: infra}
+- {type: hasBusinessRequirement, source: org, target: br}
+- {type: drivesSecurityRequirement, source: br, target: asr}
+- {type: implementationOf, source: asr, target: conf}
+- {type: hasSecurityRequirement, source: data, target: asr}
+- {type: madeBy, source: infra, target: n1}
+- {type: hasNodeType, source: n1, target: nt}
+- {type: runsApp, source: n1, target: jbi}
+- {type: uses, source: jbi, target: port}
+- {type: hostsResource, source: n1, target: data}
+- {type: runsOS, source: n1, target: osi}
+- {type: instanceOf, source: jbi, target: jb}
+- {type: instanceOf, source: osi, target: os}
+- {type: affects, source: jv, target: jb}
+- {type: exposesPort, source: n1, target: port}
+- {type: isDestination, source: n1, target: conn}
+- {type: hasDestinationPort, source: conn, target: port}
+- {type: hasExpertise, source: actor, target: exp}
+- {type: relatedTo, source: actor, target: adv}
+- {type: hasAdversaryType, source: adv, target: advt}
+- {type: initiates, source: actor, target: threat}
+- {type: partOf, source: threat, target: camp}
+- {type: focusesOn, source: camp, target: fin}
+- {type: focusesOn, source: camp, target: de}
+- {type: startsWith, source: threat, target: ts1}
+- {type: followedBy, source: ts1, target: ts2}
+- {type: followedBy, source: ts2, target: ts3}
+- {type: followedBy, source: ts3, target: ts4}
+- {type: followedBy, source: ts4, target: ts5}
+- {type: implements, source: ts1, target: t1}
+- {type: implements, source: ts2, target: t2}
+- {type: implements, source: ts3, target: t3}
+- {type: implements, source: ts4, target: t4}
+- {type: implements, source: ts5, target: t5}
+- {type: exploits, source: ts2, target: jv}
+- {type: exploitsVulnerability, source: t2, target: jv}
+- {type: targetsResource, source: ts2, target: jbi}
+- {type: employs, source: ts2, target: jexi}
+- {type: instanceOf, source: jexi, target: jex}
+- {type: employs, source: ts4, target: psi}
+- {type: instanceOf, source: psi, target: ps}
+- {type: deploys, source: psi, target: xsi}
+- {type: employs, source: ts5, target: xsi}
+- {type: instanceOf, source: xsi, target: xs}
+- {type: targetsResource, source: ts5, target: data}
+- {type: compromises, source: ts5, target: asr}
+- {type: violates, source: t5, target: conf}
+- {type: usedBy, source: infra, target: u1}
+- {type: hasUserType, source: u1, target: ut}
+- {type: hostsResource, source: n1, target: jbi}
+- {type: hostsResource, source: n1, target: osi}

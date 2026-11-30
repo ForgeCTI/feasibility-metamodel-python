@@ -1,0 +1,43 @@
+# Preconditions of the threat steps of CS1 (Table S-patterns of the supplementary material),
+# as typed graph patterns over the metamodel; see metamodel.feasibility.patterns for the format.
+steps:
+  ts1:
+    ttp: T1595
+    variables: {n: Node, k: Connection}
+    edges: [[isDestination, n, k]]
+    constraints: ["k.scope = 'inbound'"]
+    negatives: [n]
+  ts2:
+    ttp: T1190
+    variables: {v: SoftwareVulnerability, y: Application, x: ApplicationInstance, n: Node, p: Port, k: Connection}
+    edges: [[exploits, s, v], [affects, v, y], [instanceOf, x, y], [runsApp, n, x], [uses, x, p], [isDestination, n, k], [hasDestinationPort, k, p]]
+    constraints: [x.version IN v.affected_versions, "k.scope = 'inbound'"]
+    bound: [v]
+    negatives: [n, x]
+    inferred: [[targetsResource, s, x]]
+  ts3:
+    ttp: T1505.003
+    variables: {n: Node, x: ApplicationInstance}
+    edges: [[runsApp, n, x]]
+    constraints: ["x.role = 'web server'"]
+    requires: [[ts2, n]]
+    negatives: [n]
+  ts4:
+    ttp: T1059.001
+    variables: {n: Node, o: OSInstance, w: OS}
+    edges: [[runsOS, n, o], [instanceOf, o, w]]
+    constraints: ["w.family = 'windows'"]
+    requires: [[ts3, n]]
+    negatives: [n]
+  ts5:
+    ttp: T1005
+    variables: {n: Node, r: Resource}
+    edges: [[hostsResource, n, r]]
+    requires: [[ts4, n]]
+    negatives: [n, r]
+    inferred: [[targetsResource, s, r]]
+
+# Outcomes reported in the paper for the instance and for its variant.
+expected:
+  scenario: {ts1: feasible, ts2: feasible, ts3: feasible, ts4: feasible, ts5: feasible}
+  variant: {ts1: feasible, ts2: not feasible, ts3: not feasible, ts4: not feasible, ts5: not feasible}

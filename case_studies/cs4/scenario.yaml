@@ -1,0 +1,122 @@
+# CS4 of the paper: instance of the metamodel,
+# generated from the instance figures of the supplementary material. Attribute values are those stated
+# in the paper (figure labels and constraints of the formal patterns).
+metadata:
+  name: Attack against government data and services
+  description: "Inspired by MITRE ATT&CK Campaign C0038."
+
+entities:
+- {id: org, type: Organization, name: Government of Albania}
+- {id: al, type: HomeCountry, name: Albania}
+- {id: gov, type: Sector, name: Government}
+- {id: br1, type: BusinessRequirement, name: "BR1: Sensitive data must remain secure"}
+- {id: br2, type: BusinessRequirement, name: "BR2: Services and data must remain available 24/7"}
+- {id: asr1, type: AssetSecurityRequirement, name: "ASR1: Data confidentiality"}
+- {id: asr2, type: AssetSecurityRequirement, name: "ASR2: Availability of services"}
+- {id: asr3, type: AssetSecurityRequirement, name: "ASR3: Availability of data"}
+- {id: conf, type: SecurityRequirement, name: Confidentiality}
+- {id: avail, type: SecurityRequirement, name: Availability}
+- {id: infra, type: Infrastructure, name: Service Infra}
+- {id: n1, type: Node, name: "N1: Web Server"}
+- {id: n2, type: Node, name: "N2: Mail Server"}
+- {id: nt, type: NodeType, name: Web Application Server}
+- {id: spi, type: ApplicationInstance, name: SharePoint Instance, version: affected version, role: web server}
+- {id: sp, type: Application, name: Microsoft SharePoint}
+- {id: cve, type: SoftwareVulnerability, name: CVE-2019-0604, cve_id: CVE-2019-0604, affected_versions: [affected version]}
+- {id: cin, type: Connection, name: "Internet -> N1", scope: inbound}
+- {id: p443, type: Port, name: "443/TCP", number: 443, protocol: tcp}
+- {id: cmail, type: Connection, name: "N1 -> N2", scope: internal}
+- {id: p25, type: Port, name: "25/TCP", number: 25, protocol: tcp}
+- {id: cout, type: Connection, name: "N2 -> Internet", scope: outbound}
+- {id: p80, type: Port, name: "80/TCP", number: 80, protocol: tcp}
+- {id: emails, type: Asset, name: Emails}
+- {id: data, type: Asset, name: Data}
+- {id: actor, type: ThreatActor, name: Iranian Actor}
+- {id: adv, type: Adversary, name: HomeLand Justice}
+- {id: advt, type: AdversaryType, name: State-sponsored Actor}
+- {id: threat, type: Threat, name: Cyber attack against the Government of Albania}
+- {id: camp, type: Campaign, name: Campaign against the Albanian government}
+- {id: ts1, type: ThreatStep, name: "TS1: Exploitation of SharePoint"}
+- {id: ts2, type: ThreatStep, name: "TS2: Webshell to maintain persistence"}
+- {id: ts3, type: ThreatStep, name: "TS3: Email exfiltration"}
+- {id: ts4, type: ThreatStep, name: "TS4: File encryption"}
+- {id: t1, type: TTP, name: T1190, external_id: T1190}
+- {id: t2, type: TTP, name: T1505.003, external_id: T1505.003}
+- {id: t3, type: TTP, name: T1048.003, external_id: T1048.003}
+- {id: t4, type: TTP, name: T1486, external_id: T1486}
+- {id: pki, type: AttackToolInstance, name: pickers.aspx}
+- {id: aspx, type: AttackTool, name: ASPX File}
+- {id: mel, type: AttackToolInstance, name: Mellona.exe}
+- {id: gox, type: AttackToolInstance, name: GoXml.exe}
+- {id: pe, type: AttackTool, name: PE File}
+- {id: u1, type: User, name: "U1: Employee"}
+- {id: ut, type: UserType, name: Employee}
+- {id: nt2, type: NodeType, name: Mail server}
+- {id: svc, type: Asset, name: Government services}
+
+relationships:
+- {type: basedIn, source: org, target: al}
+- {type: operatesIn, source: org, target: gov}
+- {type: hasBusinessRequirement, source: org, target: br1}
+- {type: hasBusinessRequirement, source: org, target: br2}
+- {type: drivesSecurityRequirement, source: br1, target: asr1}
+- {type: drivesSecurityRequirement, source: br2, target: asr2}
+- {type: drivesSecurityRequirement, source: br2, target: asr3}
+- {type: implementationOf, source: asr1, target: conf}
+- {type: implementationOf, source: asr2, target: avail}
+- {type: implementationOf, source: asr3, target: avail}
+- {type: hasSecurityRequirement, source: emails, target: asr1}
+- {type: hasSecurityRequirement, source: data, target: asr3}
+- {type: manages, source: org, target: infra}
+- {type: madeBy, source: infra, target: n1}
+- {type: madeBy, source: infra, target: n2}
+- {type: hasNodeType, source: n1, target: nt}
+- {type: runsApp, source: n1, target: spi}
+- {type: uses, source: spi, target: p443}
+- {type: hostsResource, source: n1, target: data}
+- {type: hostsResource, source: n2, target: emails}
+- {type: instanceOf, source: spi, target: sp}
+- {type: affects, source: cve, target: sp}
+- {type: isDestination, source: n1, target: cin}
+- {type: hasDestinationPort, source: cin, target: p443}
+- {type: exposesPort, source: n1, target: p443}
+- {type: isSource, source: n1, target: cmail}
+- {type: isDestination, source: n2, target: cmail}
+- {type: hasDestinationPort, source: cmail, target: p25}
+- {type: isSource, source: n2, target: cout}
+- {type: hasDestinationPort, source: cout, target: p80}
+- {type: relatedTo, source: actor, target: adv}
+- {type: hasAdversaryType, source: adv, target: advt}
+- {type: initiates, source: actor, target: threat}
+- {type: partOf, source: threat, target: camp}
+- {type: focusesOn, source: camp, target: gov}
+- {type: focusesOn, source: camp, target: al}
+- {type: startsWith, source: threat, target: ts1}
+- {type: followedBy, source: ts1, target: ts2}
+- {type: followedBy, source: ts2, target: ts3}
+- {type: followedBy, source: ts3, target: ts4}
+- {type: implements, source: ts1, target: t1}
+- {type: implements, source: ts2, target: t2}
+- {type: implements, source: ts3, target: t3}
+- {type: implements, source: ts4, target: t4}
+- {type: exploits, source: ts1, target: cve}
+- {type: exploitsVulnerability, source: t1, target: cve}
+- {type: targetsResource, source: ts1, target: spi}
+- {type: employs, source: ts2, target: pki}
+- {type: instanceOf, source: pki, target: aspx}
+- {type: targetsResource, source: ts3, target: emails}
+- {type: compromises, source: ts3, target: asr1}
+- {type: violates, source: t3, target: conf}
+- {type: employs, source: ts4, target: mel}
+- {type: deploys, source: mel, target: gox}
+- {type: instanceOf, source: mel, target: pe}
+- {type: instanceOf, source: gox, target: pe}
+- {type: targetsResource, source: ts4, target: data}
+- {type: compromises, source: ts4, target: asr3}
+- {type: violates, source: t4, target: avail}
+- {type: usedBy, source: infra, target: u1}
+- {type: hasUserType, source: u1, target: ut}
+- {type: hasNodeType, source: n2, target: nt2}
+- {type: hostsResource, source: n1, target: spi}
+- {type: hostsResource, source: n1, target: svc}
+- {type: hasSecurityRequirement, source: svc, target: asr2}
