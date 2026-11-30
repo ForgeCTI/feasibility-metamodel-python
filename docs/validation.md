@@ -47,15 +47,18 @@ metamodel validate scenario.yaml --strict   # warnings also make it fail
 |---|---|---|
 | `referenceValidator` | relationship endpoints and entity-valued attributes belong to the model | error |
 | `typeValidator` | relationship endpoints have the declared types (subclasses accepted) | error |
+| `uniquenessValidator` | relationship ids are unique; a directed connection (type, source, target) occurs once | error |
 | `cardinalityValidator` | multiplicities at both ends of every relationship | error |
 | | entities with no relationship at all | warning |
 | `semanticValidator` | connection scopes and endpoints | error |
 | | cycles in `followedBy` | error |
 | | connections without scope, privilege levels without rank | warning |
 
-Cardinality and semantic validation run only if the reference and type checks pass, since their results
-would be meaningless otherwise. `validateReferences`, `validateTypes`, `validateCardinalities`, and
-`validateSemantics` can also be called on their own from `metamodel.validation`.
+An empty model produces a warning from `modelValidator`, but no error. Warnings alone do not make a
+model invalid.
+
+Cardinality and semantic validation run only if the reference, type, and uniqueness checks pass, since
+their results would be meaningless otherwise.
 
 ## Multiplicities
 

@@ -78,18 +78,4 @@ def validateCardinalities(model) -> ValidationReport:
             for rel in counted(rel_cls):
                 incoming[rel.target_entity.id] += 1
             check(target_type, source_card, incoming,
-                  lambda e, n, c, r=rel_cls: f"{r.__name__}: {e.type} {e.name!r} has {n} source relationship(s); expected {c}.")
-
-    connected_ids = set()
-    for rel in relationships:
-        connected_ids.add(rel.source_entity.id)
-        connected_ids.add(rel.target_entity.id)
-        connected_ids.update(ref.id for ref in rel.referenced_entities())
-
-    for entity in entities:
-        if entity.id not in connected_ids:
-            report.add_warning(
-                "cardinalityValidator",
-                f"{entity.type} {entity.name!r} is isolated.",
-            )
-    return report
+                  lambda e, n, c,

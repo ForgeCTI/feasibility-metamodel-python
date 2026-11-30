@@ -93,11 +93,11 @@ The package includes validators for checking that instantiated scenarios respect
 
 Validation includes:
 
-* relationship source and target type checks;
-* missing reference checks;
-* cardinality checks, following the multiplicities of the paper;
+* duplicate relationship identifier and connection checks;
+* cardinality checks, following the multiplicities of the paper, and isolated-entity warnings;
 * semantic checks (connection scopes, acyclic threat-step ordering, privilege-level ranks);
-* whole-model validation reports.
+
+`Model.validate()` first aggregates structural checks (references, types and uniqueness). Cardinality checks run only if no structural errors were found. Errors invalidate a model; warnings do not.
 
 ### Taxonomy integration
 
@@ -173,34 +173,20 @@ pip install -e ".[all]"
 ```python
 from metamodel.core.Model import Model
 
-from metamodel.organization.entities.Organization import Organization
-from metamodel.organization.entities.Sector import Sector
-from metamodel.organization.rels.operatesIn import operatesIn
+from metamodel.cyberThreat.entities.ThreatActor import ThreatActor
+from metamodel.cyberThreat.entities.Expertise import Expertise
+from metamodel.cyberThreat.rels.hasExpertise import hasExpertise
 
 model = Model()
 
-organization = model.add(
-    Organization(
-        name="ExampleBank",
-        description="Example financial organization",
-        source="Example scenario"
-    )
-)
-
-sector = model.add(Sector(name="Finance"))
-
-model.add(
-    operatesIn(
-        source_entity=organization,
-        target_entity=sector
-    )
-)
+actor = model.add(ThreatActor(name="Example threat actor"))
+expertise = model.add(Expertise(name="Social engineering"))
+model.add(hasExpertise(actor, expertise))
 
 report = model.validate()
 
-print(report.is_valid)   # False: the organization lacks, e.g., a home country and an infrastructure
-for error in report.errors:
-    print(error.message)
+print(report.is_valid)  # True
+print(report.errors)    # []
 ```
 
 ## Typical workflow
@@ -210,7 +196,7 @@ A common usage workflow is:
 ```text
 1. Define or load a scenario.
 2. Instantiate entities and relationships.
-3. Validate relationship types, references, and cardinalities.
+3. Validate registered types, references, relationship uniqueness, and cardinalities.
 4. Export the scenario to another representation, such as NetworkX or Neo4j.
 5. Use the resulting model for feasibility analysis or graph-based reasoning.
 ```
