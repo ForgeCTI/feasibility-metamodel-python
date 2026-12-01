@@ -17,9 +17,14 @@ entity types and relationship labels declared complete, a step is:
   and edges whose types are not in *C*; the facts that *G<sup>+</sup>* adds are reported as facts to collect;
 * **not feasible** otherwise.
 
-Steps are evaluated in a topological order of `followedBy`. A dependency `feasible(s', x)` requires *x* to be an
-entity of a match of *s'*, and the outcome of a step is the minimum of the outcome of its pattern and of its
-dependencies (Kleene logic; several dependencies are combined by AND or OR according to `ThreatStep.join`).
+Steps are evaluated in a topological order of `followedBy`, and the matches of feasible and undetermined
+steps are recorded (a new node of *G<sup>+</sup>* is recorded as `None`). For a candidate match *m* of a step, let
+*o(m)* be feasible if *m* lies in *G* and undetermined if it lies only in *G<sup>+</sup>*. For each predecessor
+*s'* of the dependencies *D<sub>P</sub>*, *m* takes the outcome of *s'* if a recorded match of *s'* agrees with *m* on
+every atom `feasible(s', x)`, and not feasible otherwise; these values are combined into *d(m)* by
+`ThreatStep.join` (AND: minimum, OR: maximum). The outcome of the step is the best one over its candidate
+matches, max<sub>m</sub> min(*o(m)*, *d(m)*). Each step has its own extension *G<sup>+</sup>*: a new node in a match of
+an undetermined step is shared, through *D<sub>P</sub>*, only with a new node of a later match.
 Adversary-side steps, which have no precondition on the defended environment, are assumed feasible.
 
 For each step the evaluator runs several queries: the match of the pattern in *G*, the negative patterns on the

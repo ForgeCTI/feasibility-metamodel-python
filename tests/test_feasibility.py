@@ -72,3 +72,43 @@ def test_outcomes_match_the_paper(falkordb, name, variant):
         # the evaluation infers again the edges drawn in the instance figures
         written = runner.run("MATCH (s:ThreatStep)-[r]->(x) WHERE r.inferred = true RETURN s.id AS s, type(r) AS l, x.id AS x")
         assert {(r.source_entity.id, r.get_label(), r.target_entity.id) for r in removed} <= {(w["s"], w["l"], w["x"]) for w in written}
+
+
+@pytest.mark.parametrize("join, p2_has_node, expected", [
+    ("OR", False, "undetermined"),   # paper example: two matches, each only undetermined
+    ("AND", False, "not feasible"),  # no node is shared with both p1 and p2
+    ("OR", True, "feasible"),
+])
+def test_outcome_is_the_best_match_of_min_pattern_and_dependencies(falkordb, join, p2_has_node, expected):
+    """o(s) = max over matches m of min(o(m), d(m)) (paper, Section 3.7).
+
+    p1 is feasible on node A; p2 is undetermined on node B (its application instance is unknown).
+    s requires an application instance on a node shared with p1 or p2: on A it is only in G+, on B
+    it is in G but p2 is undetermined, so no match is better than undetermined.
+    """
+    from metamodel.feasibility.backends import FalkorRunner
+
+    runner = FalkorRunner(falkordb.select_graph(f"join_{join}_{p2_has_node}"))
+    runner.run("MATCH (n) DETACH DELETE n")
+    runner.run(
+        "CREATE (a:Entity:Node {id: 'A', name: 'A'}), (b:Entity:Node {id: 'B', name: 'B'}),"
+        " (x:Entity:ApplicationInstance:Code:Resource {id: 'x', name: 'x'}), (b)-[:runsApp]->(x),"
+        " (p1:Entity:ThreatStep {id: 'p1', name: 'p1'}), (p2:Entity:ThreatStep {id: 'p2', name: 'p2'}),"
+        " (s:Entity:ThreatStep {id: 's', name: 's', join: $join}),"
+        " (p1)-[:followedBy]->(s), (p2)-[:followedBy]->(s),"
+        " (p1)-[:implements]->(:Entity:TTP {id: 't1', external_id: 'T1'}),"
+        " (p2)-[:implements]->(:Entity:TTP {id: 't2', external_id: 'T2'}),"
+        " (s)-[:implements]->(:Entity:TTP {id: 't3', external_id: 'T3'})", {"join": join})
+    if p2_has_node:
+        runner.run("MATCH (b:Node {id: 'B'}) CREATE (b)-[:runsApp]->(:Entity:ApplicationInstance:Code:Resource {id: 'y', name: 'y', role: 'db'})")
+    patterns = patterns_from_data({"steps": {
+        "p1": {"ttp": "T1", "variables": {"n": "Node"}, "constraints": ["n.name = 'A'"]},
+        "p2": {"ttp": "T2", "variables": {"n": "Node", "y": "ApplicationInstance"},
+               "edges": [["runsApp", "n", "y"]], "constraints": ["n.name = 'B'", "y.role = 'db'"]},
+        "s": {"ttp": "T3", "variables": {"n": "Node", "x": "ApplicationInstance"},
+              "edges": [["runsApp", "n", "x"]], "requires": [["p1", "n"], ["p2", "n"]]},
+    }})
+    results = {r.step: r for r in evaluateFeasibility(runner, patterns, completeness=[])}
+    assert results["p1"].outcome == Outcome.FEASIBLE
+    assert results["p2"].outcome == (Outcome.FEASIBLE if p2_has_node else Outcome.UNDETERMINED)
+    assert results["s"].outcome.label == expected

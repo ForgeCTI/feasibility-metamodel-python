@@ -4,8 +4,10 @@ A step implementing TTP t is *feasible* if its pattern P_t has a match in G that
 dependencies D_P and cannot be extended to a negative pattern; *undetermined* if no such match
 exists in G but one exists in an extension G+ of G with nodes and edges whose types are not in
 the completeness set C; *not feasible* otherwise. Outcomes are combined in Kleene's three-valued
-logic: the outcome of a step is the minimum of the outcome of its pattern and of its
-dependencies, combined by AND (minimum) or OR (maximum) according to the join of the step.
+logic: the outcome of a step is the best outcome over its candidate matches m of the minimum of
+the outcome of m (feasible in G, undetermined in G+) and of its dependencies D_P, combined by AND
+(minimum) or OR (maximum) according to the join of the step. Each step has its own extension G+;
+a new node of G+ in a match of an undetermined step is shared, through D_P, only with a new node.
 
 Relaxation for G+. A match in G+ maps a variable either to a node of G or, if its type is not
 complete, to a new node; an edge of E_P either exists in G or, if its type is not complete, is
@@ -109,16 +111,18 @@ def _combine(outcomes: list[Outcome], join: str | None) -> Outcome:
     return max(outcomes) if (join or "AND").upper() == "OR" else min(outcomes)
 
 
-def _entity_ids(matches: list[dict]) -> set[str]:
-    return {v for m in matches for v in m.values() if v is not None}
-
-
 def evaluateFeasibility(runner, patterns: dict[str, Pattern], completeness=(), *, write: bool = False) -> list[StepResult]:
     """Evaluate every threat step of the graph in a topological order of followedBy.
 
     ``runner.run(query, params)`` returns a list of dicts; ``completeness`` is the set C of entity
     types and relationship labels declared complete; ``write`` records the inferred edges of
     feasible steps and the outcome of each step (property ``feasibility``) in the graph.
+
+    The outcome of a step is the best outcome over its candidate matches m (paper, Section 3.7):
+    o(s) = max_m min(o(m), d(m)), where o(m) is feasible for a match in G and undetermined for a
+    match only in some G+, and d(m) combines, by the join of the step (AND: minimum, OR: maximum),
+    the outcome of each predecessor s' in D_P whose recorded matches include one that agrees with m
+    on every atom feasible(s', x), and not feasible for the other predecessors.
     """
     complete_types, complete_labels = _completeness(set(completeness))
     steps = runner.run(STEPS_QUERY)
@@ -137,68 +141,118 @@ def evaluateFeasibility(runner, patterns: dict[str, Pattern], completeness=(), *
             result.reason = "adversary-side step: no precondition on the defended environment"
             continue
 
-        dependencies = [results.get(p) for p, _ in pattern.requires]
-        if any(d is None or d.outcome is None for d in dependencies):
+        atoms = _atoms_by_predecessor(pattern, patterns)
+        if any(results.get(p) is None or results[p].outcome is None for p in atoms):
             result.reason = "a step in D_P has no outcome"
             continue
-        result.dependencies = _combine([d.outcome for d in dependencies], info[step].get("join"))
+        join = (info[step].get("join") or "AND").upper()
+        result.dependencies = _combine([results[p].outcome for p in atoms], join)
+
+        def value(match: dict, own: Outcome) -> Outcome:
+            # min(o(m), d(m)) for a candidate match m
+            if not atoms:
+                return own
+            per_pred = [results[p].outcome if _agrees(match, results[p].matches, xs) else Outcome.NOT_FEASIBLE
+                        for p, xs in atoms.items()]
+            return min(own, _combine(per_pred, join))
+
         if result.dependencies == Outcome.NOT_FEASIBLE:
             result.outcome = Outcome.NOT_FEASIBLE
-            result.reason = f"inherits the outcome of {', '.join(p for p, _ in pattern.requires)}"
-            if write:
-                runner.run(OUTCOME_QUERY, {"step": step, "outcome": result.outcome.label})
+            result.reason = f"inherits the outcome of {', '.join(atoms)}"
+            _record(runner, write, step, pattern, result)
             continue
+
+        # Under AND, every variable of D_P must be an entity of a match of its predecessor: the
+        # query is restricted to those entities (an optimization; d(m) is checked on each match).
         params = {"step": step, "ttp": pattern.ttp}
         restricted = {}
-        for (pred, variable), dep in zip(pattern.requires, dependencies):
-            restricted.setdefault(variable, set()).update(_entity_ids(dep.matches))
-        for variable, ids in restricted.items():
-            params[restriction_param(variable)] = sorted(ids)
+        if join == "AND":
+            for pred, xs in atoms.items():
+                for x in xs:
+                    ids = {m.get(x) for m in results[pred].matches}
+                    if None not in ids:  # a placeholder of an undetermined predecessor
+                        restricted[x] = restricted[x] & ids if x in restricted else ids
+            for variable, ids in restricted.items():
+                params[restriction_param(variable)] = sorted(ids)
 
-        # 1. match in G, then negative patterns on the entities of each match
+        # 1. candidate matches in G, then negative patterns on the entities of each match
         query = match_query(pattern, restricted=restricted)
         rows = runner.run(query, params)
         result.queries.append(("match in G", query, params))
         unblocked, blocked = _negatives(runner, pattern, rows, result)
-        if unblocked:
-            result.own, result.matches = Outcome.FEASIBLE, unblocked
-        else:
-            # 2. match in an extension G+ (relaxed pattern), then, to report which facts are
-            #    missing, the largest part of the pattern that G already contains
-            relaxed, existing = _relaxed(pattern, restricted, dependencies, complete_types, complete_labels)
-            r_unblocked = _run_part(runner, pattern, params, restricted, existing, relaxed["edges"],
-                                    relaxed["constraints"], result, "match in G+")
-            if r_unblocked:
+        scored = [(value(m, Outcome.FEASIBLE), m) for m in unblocked]
+        best = max((v for v, _ in scored), default=Outcome.NOT_FEASIBLE)
+        result.own = Outcome.FEASIBLE if unblocked else Outcome.NOT_FEASIBLE
+
+        if best < Outcome.UNDETERMINED:
+            # 2. candidate matches in an extension G+ (relaxed pattern); then, to report which facts
+            #    are missing, the largest part of the pattern that G already contains
+            relaxed, existing = _relaxed(pattern, atoms, results, complete_types, complete_labels)
+            def keep(rows, fresh):
+                # matches in G+ (new nodes as None) whose dependencies allow an undetermined outcome
+                return [m for m in ({**{v: None for v in fresh}, **r} for r in rows)
+                        if value(m, Outcome.UNDETERMINED) == Outcome.UNDETERMINED]
+
+            fresh = [v for v in pattern.variables if v not in existing]
+            r_rows = keep(_run_part(runner, pattern, params, restricted, existing, relaxed["edges"],
+                                    relaxed["constraints"], result, "match in G+"), fresh)
+            if r_rows:
                 edges = list(relaxed["edges"])
-                for variable in [v for v in pattern.variables if v not in existing]:
+                for variable in fresh:
                     trial = existing + [variable]
                     t_edges = [e for e in pattern.edges if all(x in trial or x in ("s", "t") for x in e[1:])]
                     t_constraints = [c for c in pattern.constraints if pattern.constraint_variables(c) <= set(trial)]
-                    rows = _run_part(runner, pattern, params, restricted, trial, t_edges, t_constraints, result,
-                                     f"G+ with {variable} in G")
+                    rows = keep(_run_part(runner, pattern, params, restricted, trial, t_edges, t_constraints,
+                                          result, f"G+ with {variable} in G"),
+                                [v for v in pattern.variables if v not in trial])
                     if rows:
-                        existing, edges, r_unblocked = trial, t_edges, rows
+                        existing, edges, r_rows = trial, t_edges, rows
                 fresh = [v for v in pattern.variables if v not in existing]
-                result.own = Outcome.UNDETERMINED
-                result.matches = [{**{v: None for v in fresh}, **m} for m in r_unblocked]
+                result.own = max(result.own, Outcome.UNDETERMINED)
+                best = Outcome.UNDETERMINED
+                scored = [(best, m) for m in r_rows]
                 result.missing = ([f"{pattern.variables[v]} {v}" for v in fresh]
-                                  + [f"{l}({a},{b})" for l, a, b in pattern.edges if (l, a, b) not in edges])
-            else:
-                result.own = Outcome.NOT_FEASIBLE
-                result.reason = ("prevented by a security control" if blocked else
-                                 "no match, also when adding facts of types not declared complete")
-        result.outcome = min(result.own, result.dependencies)
-        if result.outcome < result.own:
-            result.reason = f"inherits the outcome of {', '.join(p for p, _ in pattern.requires)}"
+                                  + [f"{label}({a},{b})" for label, a, b in pattern.edges if (label, a, b) not in edges])
 
-        if write:
-            runner.run(OUTCOME_QUERY, {"step": step, "outcome": result.outcome.label})
-            if result.outcome == Outcome.FEASIBLE:
-                for match in result.matches:
-                    for label, a, b in pattern.inferred:
-                        ids = {"s": step, **match}
-                        runner.run(inferred_edge_query(label), {"source": ids[a], "target": ids[b]})
+        result.outcome = best
+        result.matches = [m for v, m in scored if v == best] if best > Outcome.NOT_FEASIBLE else []
+        if best == Outcome.NOT_FEASIBLE:
+            result.reason = ("prevented by a security control" if blocked and not unblocked else
+                             f"no match that agrees with a match of {', '.join(atoms)}" if unblocked else
+                             "no match, also when adding facts of types not declared complete")
+        elif atoms and best < result.own:
+            result.reason = f"inherits the outcome of {', '.join(atoms)}"
+        _record(runner, write, step, pattern, result)
     return list(results.values())
+
+
+def _atoms_by_predecessor(pattern: Pattern, patterns: dict[str, Pattern]) -> dict[str, list[str]]:
+    """Variables of the atoms feasible(s', x) of D_P, grouped by predecessor s'."""
+    atoms: dict[str, list[str]] = {}
+    for pred, variable in pattern.requires:
+        other = patterns.get(pred)
+        if other is not None and not other.adversary_side and other.variables.get(variable) != pattern.variables[variable]:
+            raise ValueError(f"pattern {pattern.step}: feasible({pred}, {variable}) needs a variable {variable!r} "
+                             f"of type {pattern.variables[variable]} in the pattern of {pred}.")
+        atoms.setdefault(pred, []).append(variable)
+    return atoms
+
+
+def _agrees(match: dict, recorded: list[dict], variables: list[str]) -> bool:
+    """Some recorded match m' of a predecessor has m'(x) = m(x) for every atom variable x
+    (a placeholder, i.e. a new node of G+, is shared only with a new node)."""
+    return any(all(m.get(x) == match.get(x) for x in variables) for m in recorded)
+
+
+def _record(runner, write: bool, step: str, pattern: Pattern, result: StepResult) -> None:
+    if not write:
+        return
+    runner.run(OUTCOME_QUERY, {"step": step, "outcome": result.outcome.label})
+    if result.outcome == Outcome.FEASIBLE:
+        for match in result.matches:
+            for label, a, b in pattern.inferred:
+                ids = {"s": step, **match}
+                runner.run(inferred_edge_query(label), {"source": ids[a], "target": ids[b]})
 
 
 def _run_part(runner, pattern, params, restricted, existing, edges, constraints, result, purpose):
@@ -227,20 +281,18 @@ def _negatives(runner, pattern: Pattern, rows: list[dict], result: StepResult, r
     return unblocked, protections
 
 
-def _relaxed(pattern: Pattern, restricted: dict, dependencies, complete_types, complete_labels):
+def _relaxed(pattern: Pattern, atoms: dict, results: dict, complete_types, complete_labels):
     anchored = set(pattern.bound)
-    for (pred, variable), dep in zip(pattern.requires, dependencies):
-        # a variable shared with a feasible predecessor must be one of its entities; with an
-        # undetermined predecessor, it may also be a new node of that predecessor's match in G+
-        if dep.outcome == Outcome.FEASIBLE or not any(None in m.values() for m in dep.matches):
-            anchored.add(variable)
+    for pred, variables in atoms.items():
+        # a variable shared with a predecessor is one of its entities, unless some recorded match of
+        # the predecessor (undetermined) maps it to a new node of G+
+        for x in variables:
+            if not any(m.get(x) is None for m in results[pred].matches):
+                anchored.add(x)
     required = [e for e in pattern.edges
                 if e[0] in complete_labels or (e[1] == "s" and e[2] in pattern.bound)]
     for _, a, b in required:
         anchored.update(x for x in (a, b) if x in pattern.variables)
     existing = [v for v, t in pattern.variables.items() if v in anchored or _type_complete(t, complete_types)]
-    for _, a, b in required:
-        if (a in pattern.variables and a not in existing) or (b in pattern.variables and b not in existing):
-            raise AssertionError("an edge of a complete type must join variables of G")
     constraints = [c for c in pattern.constraints if pattern.constraint_variables(c) <= set(existing)]
     return {"edges": required, "constraints": constraints}, existing
