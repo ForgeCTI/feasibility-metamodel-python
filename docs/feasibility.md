@@ -9,12 +9,15 @@ relationships have the paper label as type.
 
 The precondition of a TTP *t* is a typed graph pattern *P<sub>t</sub>* with attribute constraints and
 dependencies on preceding steps (*D<sub>P</sub>*), plus negative patterns *N<sub>t</sub>*. Given the set *C* of
-entity types and relationship labels declared complete, a step is:
+entity types, relationship labels, and attributes (written `Type.attribute`, e.g.
+`ApplicationInstance.version`) declared complete, a step is:
 
 * **feasible** if the pattern has a match in the instance graph *G* that satisfies its dependencies and that no
   negative pattern extends, i.e. no security control whose type counters *t* protects an entity of the match;
 * **undetermined** if no such match exists in *G*, but one exists in an extension *G<sup>+</sup>* of *G* with nodes
-  and edges whose types are not in *C*; the facts that *G<sup>+</sup>* adds are reported as facts to collect;
+  and edges whose types are not in *C*, and with values for the attributes that have no value in *G*, unless the
+  attribute is in *C*; values recorded in *G* are never changed. The facts that *G<sup>+</sup>* adds, including the
+  attributes without value, are reported as facts to collect;
 * **not feasible** otherwise.
 
 Steps are evaluated in a topological order of `followedBy`, and the matches of feasible and undetermined

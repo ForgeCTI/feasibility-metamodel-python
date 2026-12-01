@@ -33,6 +33,7 @@ from pathlib import Path
 from metamodel.core.Exceptions import ParseError
 
 _TOKEN = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\b")
+_ATTRIBUTE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)\b")
 _STRING = re.compile(r"'[^']*'|\"[^\"]*\"")
 _STEP_KEYS = {"ttp", "variables", "edges", "constraints", "bound", "requires", "negatives", "inferred",
               "adversary_side", "notes"}
@@ -58,6 +59,11 @@ class Pattern:
         """Pattern variables used by a constraint (quoted literals excluded)."""
         text = _STRING.sub("''", constraint)
         return {name for name in _TOKEN.findall(text) if name in self.variables}
+
+    def attribute_references(self, constraint: str) -> set[tuple[str, str]]:
+        """Attributes ``variable.attribute`` of pattern variables read by a constraint."""
+        text = _STRING.sub("''", constraint)
+        return {(v, a) for v, a in _ATTRIBUTE.findall(text) if v in self.variables}
 
     def check(self) -> None:
         known = set(self.variables) | {"s", "t"}

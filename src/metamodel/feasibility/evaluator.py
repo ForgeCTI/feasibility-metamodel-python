@@ -11,11 +11,13 @@ a new node of G+ in a match of an undetermined step is shared, through D_P, only
 
 Relaxation for G+. A match in G+ maps a variable either to a node of G or, if its type is not
 complete, to a new node; an edge of E_P either exists in G or, if its type is not complete, is
-added. Since a new node satisfies its constraints and no recorded control protects it, the
+added; an attribute without value in G may take any value, unless it is declared complete
+(``Type.attribute`` in C). Since a new node satisfies its constraints and no recorded control protects it, the
 relaxed query keeps as variables of G only those that cannot be new: bound variables, variables
 of complete types, variables incident to an edge of a complete type, and variables of a
 dependency feasible(s', x) on a feasible predecessor. It enforces only the edges of complete
-types (and the edges from s to bound variables), and the constraints over variables of G.
+types (and the edges from s to bound variables), and the constraints over variables of G, which
+also hold when an attribute they read has no value and is not declared complete.
 Negative patterns are evaluated on the facts of G only.
 """
 from __future__ import annotations
@@ -24,8 +26,8 @@ from dataclasses import dataclass, field
 from enum import IntEnum
 
 from metamodel.core.Registry import Registry
-from metamodel.feasibility.cypher import (NEGATIVE_QUERY, OUTCOME_QUERY, STEPS_QUERY, inferred_edge_query,
-                                          match_query, restriction_param)
+from metamodel.feasibility.cypher import (NEGATIVE_QUERY, OUTCOME_QUERY, STEPS_QUERY, UNKNOWN_PREFIX,
+                                          inferred_edge_query, match_query, restriction_param)
 from metamodel.feasibility.patterns import Pattern
 
 
@@ -64,13 +66,39 @@ class CypherRunner:
         return self.session.run(query, params or {}).data()
 
 
-def _completeness(types) -> tuple[set[str], set[str]]:
-    """Split C into complete entity types (with subclasses) and relationship labels."""
+def _completeness(types) -> tuple[set[str], set[str], set[tuple[str, str]]]:
+    """Split C into complete entity types (with subclasses), relationship labels, and attributes
+    written as ``Type.attribute`` (with subclasses)."""
     registry = Registry.load_default()
     entity_names = {c.__name__ for c in registry.get_entity_classes()}
+    attributes = {tuple(t.split(".", 1)) for t in types if "." in t}
     complete_types = {t for t in types if t in entity_names}
-    labels = {t for t in types if t not in entity_names}
-    return complete_types, labels
+    labels = {t for t in types if t not in entity_names and "." not in t}
+    return complete_types, labels, attributes
+
+
+def _attribute_complete(type_name: str, attribute: str, complete_attributes: set) -> bool:
+    try:
+        cls = Registry.load_default().get_entity_class(type_name)
+        names = [c.__name__ for c in cls.__mro__]
+    except Exception:
+        names = [type_name]
+    return any((name, attribute) in complete_attributes for name in names)
+
+
+def _relax_constraints(pattern: Pattern, existing, complete_attributes):
+    """Constraints of phi_P over variables of G, holding in G+ also when an attribute they read has
+    no value in G and is not declared complete (G+ may assign it). Returns the constraints and the
+    attributes that may be unknown."""
+    constraints, unknown = [], []
+    for c in pattern.constraints:
+        if not pattern.constraint_variables(c) <= set(existing):
+            continue
+        open_attrs = sorted((v, a) for v, a in pattern.attribute_references(c)
+                            if not _attribute_complete(pattern.variables[v], a, complete_attributes))
+        constraints.append(" OR ".join([f"({c})"] + [f"{v}.{a} IS NULL" for v, a in open_attrs]))
+        unknown += [x for x in open_attrs if x not in unknown]
+    return constraints, unknown
 
 
 def _type_complete(type_name: str, complete_types: set[str]) -> bool:
@@ -124,7 +152,7 @@ def evaluateFeasibility(runner, patterns: dict[str, Pattern], completeness=(), *
     the outcome of each predecessor s' in D_P whose recorded matches include one that agrees with m
     on every atom feasible(s', x), and not feasible for the other predecessors.
     """
-    complete_types, complete_labels = _completeness(set(completeness))
+    complete_types, complete_labels, complete_attributes = _completeness(set(completeness))
     steps = runner.run(STEPS_QUERY)
     info = {s["step"]: s for s in steps}
     results: dict[str, StepResult] = {}
@@ -188,31 +216,42 @@ def evaluateFeasibility(runner, patterns: dict[str, Pattern], completeness=(), *
             # 2. candidate matches in an extension G+ (relaxed pattern); then, to report which facts
             #    are missing, the largest part of the pattern that G already contains
             relaxed, existing = _relaxed(pattern, atoms, results, complete_types, complete_labels)
+
             def keep(rows, fresh):
-                # matches in G+ (new nodes as None) whose dependencies allow an undetermined outcome
-                return [m for m in ({**{v: None for v in fresh}, **r} for r in rows)
-                        if value(m, Outcome.UNDETERMINED) == Outcome.UNDETERMINED]
+                # matches in G+ (new nodes as None) whose dependencies allow an undetermined outcome,
+                # and the attributes without value that they rely on
+                matches, unknown = [], set()
+                for r in rows:
+                    m = {**{v: None for v in fresh}, **{k: x for k, x in r.items() if not k.startswith(UNKNOWN_PREFIX)}}
+                    if value(m, Outcome.UNDETERMINED) == Outcome.UNDETERMINED:
+                        matches.append(m)
+                        unknown |= {k[len(UNKNOWN_PREFIX):].replace("__", ".", 1) for k, x in r.items()
+                                    if k.startswith(UNKNOWN_PREFIX) and x}
+                return matches, unknown
+
+            def part(existing_vars, part_edges, purpose):
+                constraints, unknown = _relax_constraints(pattern, existing_vars, complete_attributes)
+                rows = _run_part(runner, pattern, params, restricted, existing_vars, part_edges, constraints,
+                                 result, purpose, unknown)
+                return keep(rows, [v for v in pattern.variables if v not in existing_vars])
 
             fresh = [v for v in pattern.variables if v not in existing]
-            r_rows = keep(_run_part(runner, pattern, params, restricted, existing, relaxed["edges"],
-                                    relaxed["constraints"], result, "match in G+"), fresh)
+            r_rows, unknown = part(existing, relaxed["edges"], "match in G+")
             if r_rows:
                 edges = list(relaxed["edges"])
                 for variable in fresh:
                     trial = existing + [variable]
                     t_edges = [e for e in pattern.edges if all(x in trial or x in ("s", "t") for x in e[1:])]
-                    t_constraints = [c for c in pattern.constraints if pattern.constraint_variables(c) <= set(trial)]
-                    rows = keep(_run_part(runner, pattern, params, restricted, trial, t_edges, t_constraints,
-                                          result, f"G+ with {variable} in G"),
-                                [v for v in pattern.variables if v not in trial])
+                    rows, t_unknown = part(trial, t_edges, f"G+ with {variable} in G")
                     if rows:
-                        existing, edges, r_rows = trial, t_edges, rows
+                        existing, edges, r_rows, unknown = trial, t_edges, rows, t_unknown
                 fresh = [v for v in pattern.variables if v not in existing]
                 result.own = max(result.own, Outcome.UNDETERMINED)
                 best = Outcome.UNDETERMINED
                 scored = [(best, m) for m in r_rows]
                 result.missing = ([f"{pattern.variables[v]} {v}" for v in fresh]
-                                  + [f"{label}({a},{b})" for label, a, b in pattern.edges if (label, a, b) not in edges])
+                                  + [f"{label}({a},{b})" for label, a, b in pattern.edges if (label, a, b) not in edges]
+                                  + sorted(unknown))
 
         result.outcome = best
         result.matches = [m for v, m in scored if v == best] if best > Outcome.NOT_FEASIBLE else []
@@ -255,11 +294,11 @@ def _record(runner, write: bool, step: str, pattern: Pattern, result: StepResult
                 runner.run(inferred_edge_query(label), {"source": ids[a], "target": ids[b]})
 
 
-def _run_part(runner, pattern, params, restricted, existing, edges, constraints, result, purpose):
+def _run_part(runner, pattern, params, restricted, existing, edges, constraints, result, purpose, unknown=()):
     """Match a part of the pattern and return its matches that no negative pattern blocks."""
     p = {k: v for k, v in params.items() if not k.startswith("allowed_") or k[len("allowed_"):] in existing}
     query = match_query(pattern, existing=existing, edges=edges, constraints=constraints,
-                        restricted=[v for v in restricted if v in existing])
+                        restricted=[v for v in restricted if v in existing], unknown=unknown)
     rows = runner.run(query, p)
     result.queries.append((purpose, query, p))
     unblocked, _ = _negatives(runner, pattern, rows, result, record=False)
@@ -294,5 +333,4 @@ def _relaxed(pattern: Pattern, atoms: dict, results: dict, complete_types, compl
     for _, a, b in required:
         anchored.update(x for x in (a, b) if x in pattern.variables)
     existing = [v for v, t in pattern.variables.items() if v in anchored or _type_complete(t, complete_types)]
-    constraints = [c for c in pattern.constraints if pattern.constraint_variables(c) <= set(existing)]
-    return {"edges": required, "constraints": constraints}, existing
+    return {"edges": required}, existing

@@ -112,3 +112,29 @@ def test_outcome_is_the_best_match_of_min_pattern_and_dependencies(falkordb, joi
     assert results["p1"].outcome == Outcome.FEASIBLE
     assert results["p2"].outcome == (Outcome.FEASIBLE if p2_has_node else Outcome.UNDETERMINED)
     assert results["s"].outcome.label == expected
+
+
+@pytest.mark.parametrize("completeness, expected", [
+    (["ApplicationInstance"], "undetermined"),                                  # G+ may assign the version
+    (["ApplicationInstance", "ApplicationInstance.version"], "not feasible"),   # versions fully inventoried
+])
+def test_unknown_attribute_value(falkordb, completeness, expected):
+    """An attribute without value in G may take any value in G+, unless it is declared complete."""
+    import yaml
+
+    from metamodel.feasibility.backends import FalkorRunner, loadModel, withoutInferred
+    from metamodel.io.serialization import data_to_model
+    from metamodel.io.variants import applyVariantData
+
+    data = yaml.safe_load((CASES / "cs1" / "scenario.yaml").read_text())
+    data = applyVariantData(data, {"set": {"jbi": {"version": None}}})
+    model = data_to_model(data).model
+    patterns = loadPatterns(CASES / "cs1" / "feasibility.yaml")
+    withoutInferred(model, patterns)
+    runner = FalkorRunner(falkordb.select_graph(f"unknown_{len(completeness)}"))
+    loadModel(runner, model)
+    results = {r.step: r for r in evaluateFeasibility(runner, patterns, completeness)}
+    assert results["ts2"].outcome.label == expected
+    if expected == "undetermined":
+        assert results["ts2"].missing == ["x.version"]
+        assert results["ts2"].matches[0]["x"] == "jbi"

@@ -19,16 +19,24 @@ def _ident(name: str) -> str:
     return name if _IDENT.match(name) else "`" + name.replace("`", "``") + "`"
 
 
+UNKNOWN_PREFIX = "unknown__"
+
+
+def unknown_column(variable: str, attribute: str) -> str:
+    return f"{UNKNOWN_PREFIX}{variable}__{attribute}"
+
+
 def restriction_param(variable: str) -> str:
     return f"allowed_{variable}"
 
 
-def match_query(pattern: Pattern, *, existing=None, edges=None, constraints=None, restricted=()) -> str:
+def match_query(pattern: Pattern, *, existing=None, edges=None, constraints=None, restricted=(), unknown=()) -> str:
     """MATCH query returning one row per match of (a part of) the pattern.
 
     ``existing``: variables matched to nodes of G (default: all); ``edges`` and ``constraints``:
     subsets of E_P and phi_P to enforce (default: all); ``restricted``: variables whose node id
-    must belong to the list parameter ``allowed_<variable>`` (dependencies D_P).
+    must belong to the list parameter ``allowed_<variable>`` (dependencies D_P); ``unknown``:
+    attributes ``(variable, attribute)`` for which the query also returns whether they have no value.
     """
     existing = list(pattern.variables) if existing is None else list(existing)
     edges = pattern.edges if edges is None else edges
@@ -41,6 +49,7 @@ def match_query(pattern: Pattern, *, existing=None, edges=None, constraints=None
     if where:
         lines.append("WHERE " + "\n  AND ".join(where))
     returned = [f"{v}.id AS {v}" for v in existing] or ["s.id AS s"]
+    returned += [f"{v}.{_ident(a)} IS NULL AS {unknown_column(v, a)}" for v, a in unknown if v in existing]
     lines.append("RETURN DISTINCT " + ", ".join(returned))
     return "\n".join(lines)
 
