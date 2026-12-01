@@ -54,7 +54,12 @@ def loadModel(runner, model, *, clear: bool = True) -> dict:
     statements = toCypherStatements(model, clear=clear)
     for query, params in statements:
         if query.startswith("CREATE CONSTRAINT") and isinstance(runner, FalkorRunner):
-            continue  # FalkorDB has its own constraint syntax; ids are unique by construction
+            # FalkorDB has its own syntax; ids are unique by construction, but MERGE needs an index
+            try:
+                runner.run("CREATE INDEX FOR (n:Entity) ON (n.id)")
+            except Exception:  # the index already exists
+                pass
+            continue
         runner.run(query, params)
     return {"nodes": len(model.entities), "relationships": len(model.relationships)}
 

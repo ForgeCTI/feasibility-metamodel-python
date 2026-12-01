@@ -1,0 +1,61 @@
+case,variant,k,nodes,edges,steps,queries,seconds,outcomes
+motivating_example,False,1,39,48,3,12,0.235,ts1:f ts2:f ts3:f
+motivating_example,False,10,174,318,3,12,0.07,ts1:f ts2:f ts3:f
+motivating_example,False,100,1524,3018,3,12,0.291,ts1:f ts2:f ts3:f
+motivating_example,False,500,7524,15018,3,12,1.152,ts1:f ts2:f ts3:f
+motivating_example,False,1000,15024,30018,3,12,4.104,ts1:f ts2:f ts3:f
+motivating_example,True,1,39,49,3,8,0.016,ts1:f ts2:n ts3:n
+motivating_example,True,10,174,319,3,8,0.155,ts1:f ts2:n ts3:n
+motivating_example,True,100,1524,3019,3,8,0.115,ts1:f ts2:n ts3:n
+motivating_example,True,500,7524,15019,3,8,0.192,ts1:f ts2:n ts3:n
+motivating_example,True,1000,15024,30019,3,8,0.294,ts1:f ts2:n ts3:n
+cs1,False,1,43,53,5,20,0.634,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs1,False,10,142,260,5,20,0.102,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs1,False,100,1132,2330,5,20,0.669,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs1,False,500,5532,11530,5,20,1.119,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs1,False,1000,11032,23030,5,20,4.385,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs1,True,1,43,53,5,6,0.074,ts1:f ts2:n ts3:n ts4:n ts5:n
+cs1,True,10,142,260,5,6,0.5,ts1:f ts2:n ts3:n ts4:n ts5:n
+cs1,True,100,1132,2330,5,6,0.108,ts1:f ts2:n ts3:n ts4:n ts5:n
+cs1,True,500,5532,11530,5,6,0.56,ts1:f ts2:n ts3:n ts4:n ts5:n
+cs1,True,1000,11032,23030,5,6,0.116,ts1:f ts2:n ts3:n ts4:n ts5:n
+cs2,False,1,52,68,5,20,0.363,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs2,False,10,268,509,5,20,0.065,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs2,False,100,2428,4919,5,20,0.569,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs2,False,500,12028,24519,5,20,1.913,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs2,False,1000,24028,49019,5,20,6.909,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs2,True,1,51,67,5,14,0.481,ts1:f ts2:f ts3:f ts4:n ts5:n
+cs2,True,10,258,499,5,14,0.032,ts1:f ts2:f ts3:f ts4:n ts5:n
+cs2,True,100,2328,4819,5,14,0.453,ts1:f ts2:f ts3:f ts4:n ts5:n
+cs2,True,500,11528,24019,5,14,0.635,ts1:f ts2:f ts3:f ts4:n ts5:n
+cs2,True,1000,23028,48019,5,14,2.695,ts1:f ts2:f ts3:f ts4:n ts5:n
+cs3,False,1,42,49,5,20,0.194,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs3,False,10,195,346,5,20,0.103,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs3,False,100,1725,3316,5,20,0.364,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs3,False,500,8525,16516,5,20,2.139,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs3,False,1000,17025,33016,5,20,7.673,ts1:f ts2:f ts3:f ts4:f ts5:f
+cs3,True,1,41,48,5,10,0.186,ts1:f ts2:f ts3:n ts4:n ts5:n
+cs3,True,10,185,336,5,10,0.051,ts1:f ts2:f ts3:n ts4:n ts5:n
+cs3,True,100,1625,3216,5,10,0.069,ts1:f ts2:f ts3:n ts4:n ts5:n
+cs3,True,500,8025,16016,5,10,0.441,ts1:f ts2:f ts3:n ts4:n ts5:n
+cs3,True,1000,16025,32016,5,10,0.801,ts1:f ts2:f ts3:n ts4:n ts5:n
+cs4,False,1,47,62,4,16,0.627,ts1:f ts2:f ts3:f ts4:f
+cs4,False,10,227,395,4,16,0.097,ts1:f ts2:f ts3:f ts4:f
+cs4,False,100,2027,3725,4,16,0.715,ts1:f ts2:f ts3:f ts4:f
+cs4,False,500,10027,18525,4,16,1.265,ts1:f ts2:f ts3:f ts4:f
+cs4,False,1000,20027,37025,4,16,5.024,ts1:f ts2:f ts3:f ts4:f
+cs4,True,1,46,60,4,24,0.792,ts1:u ts2:u ts3:u ts4:u
+cs4,True,10,217,375,4,24,0.591,ts1:u ts2:u ts3:u ts4:u
+cs4,True,100,1927,3525,4,24,0.938,ts1:u ts2:u ts3:u ts4:u
+cs4,True,500,9527,17525,4,24,1.301,ts1:u ts2:u ts3:u ts4:u
+cs4,True,1000,19027,35025,4,24,5.351,ts1:u ts2:u ts3:u ts4:u
+cs5,False,1,55,66,7,20,0.318,ts1:f ts2:f ts3:f ts4:f ts5:f ts6:f ts7:f
+cs5,False,10,190,345,7,20,0.061,ts1:f ts2:f ts3:f ts4:f ts5:f ts6:f ts7:f
+cs5,False,100,1540,3135,7,20,0.457,ts1:f ts2:f ts3:f ts4:f ts5:f ts6:f ts7:f
+cs5,False,500,7540,15535,7,20,1.465,ts1:f ts2:f ts3:f ts4:f ts5:f ts6:f ts7:f
+cs5,False,1000,15040,31035,7,20,5.382,ts1:f ts2:f ts3:f ts4:f ts5:f ts6:f ts7:f
+cs5,True,1,57,69,7,16,0.185,ts1:f ts2:f ts3:f ts4:f ts5:n ts6:f ts7:n
+cs5,True,10,201,366,7,16,0.046,ts1:f ts2:f ts3:f ts4:f ts5:n ts6:f ts7:n
+cs5,True,100,1641,3336,7,16,0.312,ts1:f ts2:f ts3:f ts4:f ts5:n ts6:f ts7:n
+cs5,True,500,8041,16536,7,16,1.606,ts1:f ts2:f ts3:f ts4:f ts5:n ts6:f ts7:n
+cs5,True,1000,16041,33036,7,16,5.701,ts1:f ts2:f ts3:f ts4:f ts5:n ts6:f ts7:n

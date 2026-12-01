@@ -50,7 +50,7 @@ model = loadVariant("case_studies/cs1/scenario.yaml", "case_studies/cs1/variant.
 | CS2 | ConfigVulnerability `cv` (admin shares exposed) removed; `ConfigVulnerability` declared complete | TS4 (T1021.002) | not feasible; TS5 inherits |
 | CS3 | ConfigVulnerability `cv` (unverified connected apps) removed; `ConfigVulnerability` declared complete | TS3 (T1671) | not feasible; TS4–TS5 inherit |
 | CS4 | inbound Connection `cin` removed; `Connection` is not declared complete | TS1 (T1190) | undetermined; TS2–TS4 inherit |
-| CS5 | SecurityControl `appctl` protects N1, its type counters T1218.011 | TS5 (T1218.011) | not feasible; TS7 inherits |
+| CS5 | SecurityControl `appctl` protects N1, its type counters T1218.011; `Node` declared complete | TS5 (T1218.011) | not feasible; TS7 inherits |
 
 In the original instances every step is feasible, except the adversary-side steps of CS5 (TS2 T1584.001 and
 TS6 T1588.001), which are not evaluated against the instance.

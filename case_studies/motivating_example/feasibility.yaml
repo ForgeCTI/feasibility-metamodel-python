@@ -15,8 +15,8 @@ steps:
     negatives: [a]
   ts3:
     ttp: T1114.002
-    variables: {a: Account, r: Resource, m: Node, k: Connection}
-    edges: [[grantsAccessTo, a, r], [hostsResource, m, r], [isDestination, m, k]]
+    variables: {a: Account, r: Resource, m: Node, k: Connection, x: ApplicationInstance, p: Port}
+    edges: [[grantsAccessTo, a, r], [hostsResource, m, r], [isDestination, m, k], [runsApp, m, x], [uses, x, p], [hasDestinationPort, k, p]]
     constraints: ["k.scope = 'inbound'", "ALL(need IN [(r)-[:requiresPrivilegeLevel]->(l) | l.rank] WHERE ANY(have IN [(a)-[g:grantsAccessTo]->(r) | g.privilege_level_rank] WHERE have >= need))"]
     requires: [[ts2, a]]
     negatives: [a, r, m]

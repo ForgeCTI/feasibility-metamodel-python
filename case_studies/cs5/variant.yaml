@@ -1,6 +1,8 @@
 # Negative variant of CS5 (Table 6 of the paper): TS5 (T1218.011) is not feasible.
 name: CS5 negative variant
-description: An application control on N1 blocks the execution of DLLs from mounted disk images; its type counters T1218.011.
+description: An application control on N1 blocks the execution of DLLs from mounted disk images; its type counters T1218.011. The node inventory is declared complete.
+metadata:
+  completeness: [Node]
 add:
   entities:
   - {id: appctl, type: SecurityControl, name: Application control on N1}

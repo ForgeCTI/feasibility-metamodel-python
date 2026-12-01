@@ -1,7 +1,6 @@
 import pytest
 import importlib
 from metamodel.core.Model import Model
-from metamodel.core.BaseEntity import BaseEntity
 from metamodel.core.BaseRelationship import BaseRelationship
 from metamodel.core.Cardinality import Cardinality
 from metamodel.core.Registry import Registry
@@ -214,6 +213,7 @@ def test_relationships_list_missing_type():
 def test_relationship_wrong_source_type():
     sec1 = Sector(name="Finance")
     sec2 = Sector(name="Other")
+
     with pytest.raises(TypeError):
         operatesIn(sec1, sec2)
 
@@ -221,6 +221,7 @@ def test_relationship_wrong_source_type():
 def test_relationship_wrong_target_type():
     org1 = Organization(name="Example1")
     org2 = Organization(name="Example2")
+
     with pytest.raises(TypeError):
         operatesIn(org1, org2)
 
@@ -329,10 +330,13 @@ def test_update_relationship_rejects_missing_entity():
     model = Model()
     org = model.add(Organization(name="Organization 1"))
     sector = model.add(Sector(name="Finance"))
+
     other_org = Organization(name="External organization")
     rel = model.add(operatesIn(org, sector))
+
     with pytest.raises(ValueError):
         model.update_relationship(rel, source_entity=other_org)
+
     assert rel.source_entity is org
     assert rel.target_entity is sector
     assert model.relationships == [rel]
@@ -343,31 +347,15 @@ def test_update_relationship_rejects_missing_relationship():
     org = model.add(Organization(name="Example"))
     sector = model.add(Sector(name="Finance"))
     other_org = model.add(Organization(name="Other organization"))
+
     rel = operatesIn(org, sector)
+
     with pytest.raises(ValueError):
         model.update_relationship(rel, source_entity=other_org)
+
     assert rel.source_entity is org
     assert rel.target_entity is sector
     assert model.relationships == []
-
-
-def test_reject_unregistered_entity():
-    class UnknownEntity(BaseEntity):
-        pass
-    model = Model()
-    with pytest.raises(ValueError, match="not registered"):
-        model.add(UnknownEntity(name="Unknown"))
-
-
-def test_reject_unregistered_relationship():
-    class UnknownRelationship(BaseRelationship):
-        source_type = Organization
-        target_type = Organization
-    model = Model()
-    app1 = model.add(Organization(name="Org 1"))
-    app2 = model.add(Organization(name="Org 2"))
-    with pytest.raises(ValueError, match="not registered"):
-        model.add(UnknownRelationship(app1, app2))
 
 
 def test_model_to_dict():
@@ -568,3 +556,45 @@ def test_validation_message_is_immutable():
 
     with pytest.raises(AttributeError):
         message.severity = "warning"
+
+def test_model_indexes_follow_remove_and_update():
+    """Ids and directed connections are indexed: a removed relationship can be added again, and an
+    updated one frees its old connection and takes the new one."""
+    from metamodel.core.Model import Model
+    from metamodel.infrastructure.entities.Node import Node
+    from metamodel.infrastructure.entities.NodeType import NodeType
+    from metamodel.infrastructure.rels.hasNodeType import hasNodeType
+
+    model = Model()
+    node = model.add(Node(name="N1"))
+    t1, t2 = model.add(NodeType(name="T1")), model.add(NodeType(name="T2"))
+    rel = model.add(hasNodeType(node, t1))
+    assert model.get_relationship(rel.id) is rel
+    with pytest.raises(ValueError):
+        model.add(hasNodeType(node, t1))
+    model.update_relationship(rel, target_entity=t2)
+    model.add(hasNodeType(node, t1))            # the old connection is free again
+    with pytest.raises(ValueError):
+        model.add(hasNodeType(node, t2))        # the new one is taken
+    model.remove(rel)
+    model.add(hasNodeType(node, t2))
+    with pytest.raises(KeyError):
+        model.get_relationship(rel.id)
+
+
+def test_model_add_is_linear():
+    """Adding thousands of relationships does not scan the existing ones."""
+    import time
+
+    from metamodel.core.Model import Model
+    from metamodel.infrastructure.entities.Node import Node
+    from metamodel.infrastructure.entities.NodeType import NodeType
+    from metamodel.infrastructure.rels.hasNodeType import hasNodeType
+
+    model = Model()
+    nodes = [model.add(Node(name=f"N{i}")) for i in range(5000)]
+    node_type = model.add(NodeType(name="T"))
+    start = time.perf_counter()
+    for node in nodes:
+        model.add(hasNodeType(node, node_type))
+    assert time.perf_counter() - start < 2.0

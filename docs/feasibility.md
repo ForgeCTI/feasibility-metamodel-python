@@ -20,14 +20,20 @@ entity types, relationship labels, and attributes (written `Type.attribute`, e.g
   attributes without value, are reported as facts to collect;
 * **not feasible** otherwise.
 
-Steps are evaluated in a topological order of `followedBy`, and the matches of feasible and undetermined
-steps are recorded (a new node of *G<sup>+</sup>* is recorded as `None`). For a candidate match *m* of a step, let
-*o(m)* be feasible if *m* lies in *G* and undetermined if it lies only in *G<sup>+</sup>*. For each predecessor
-*s'* of the dependencies *D<sub>P</sub>*, *m* takes the outcome of *s'* if a recorded match of *s'* agrees with *m* on
-every atom `feasible(s', x)`, and not feasible otherwise; these values are combined into *d(m)* by
-`ThreatStep.join` (AND: minimum, OR: maximum). The outcome of the step is the best one over its candidate
-matches, max<sub>m</sub> min(*o(m)*, *d(m)*). Each step has its own extension *G<sup>+</sup>*: a new node in a match of
-an undetermined step is shared, through *D<sub>P</sub>*, only with a new node of a later match.
+Steps are evaluated in a topological order of `followedBy`. All the candidate matches of each step, in *G* and in
+*G<sup>+</sup>* (a new node of *G<sup>+</sup>* recorded as `None`), are recorded with their value. For a candidate
+match *m*, let *o(m)* be feasible if *m* lies in *G* and undetermined if it lies only in *G<sup>+</sup>*. For each
+predecessor *s'* of the dependencies *D<sub>P</sub>*, *m* takes the best value of the candidate matches of *s'* that
+agree with *m* on every atom `feasible(s', x)`, and not feasible if there is none; a new node agrees with any
+entity, since another extension may map it to that entity. These values are combined into *d(m)* by
+`ThreatStep.join` (AND: minimum, OR: maximum). The value of *m* is min(*o(m)*, *d(m)*), and the outcome of the step is
+the best value over its candidate matches. Each step has its own extension *G<sup>+</sup>*.
+
+As a result, incomplete knowledge never makes a step that the reported threat can execute *not feasible*,
+provided that the facts in *G* are correct and current, the types and attributes in *C* are complete, and the
+preconditions and `counters` relations are correct: the actual environment is then one of the extensions
+*G<sup>+</sup>*, and the execution of each step is one of its candidate matches.
+
 Adversary-side steps, which have no precondition on the defended environment, are assumed feasible.
 
 For each step the evaluator runs several queries: the match of the pattern in *G*, the negative patterns on the
@@ -94,3 +100,19 @@ with neo4jRunner("bolt://localhost:7687", "neo4j", "secret") as runner:
     for result in evaluateFeasibility(runner, patterns, completeness=["Connection"]):
         print(result.step, result.outcome.label, result.missing)
 ```
+
+## Run-times
+
+`scripts/benchmark_feasibility.py` times the evaluation on synthetic instances that replicate k times the
+defended environment of each case study (organization, infrastructure, nodes, users, accounts, local
+vulnerabilities, and their relationships), with a single threat:
+
+```bash
+python scripts/benchmark_feasibility.py --backend neo4j --password <pw> --sizes 1 10 100 500 -o times.csv
+python scripts/benchmark_feasibility.py --backend falkordb --sizes 1 10 100
+```
+
+Each step is evaluated with a fixed number of queries (match in *G*, negative patterns, match in *G<sup>+</sup>*,
+and, for an undetermined step, the queries that find the facts to collect). All the candidate matches of a step
+are recorded, so a permissive pattern, whose variables are linked by few edges, can produce many matches on large
+instances.

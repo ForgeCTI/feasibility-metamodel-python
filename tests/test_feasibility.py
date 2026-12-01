@@ -76,7 +76,7 @@ def test_outcomes_match_the_paper(falkordb, name, variant):
 
 @pytest.mark.parametrize("join, p2_has_node, expected", [
     ("OR", False, "undetermined"),   # paper example: two matches, each only undetermined
-    ("AND", False, "not feasible"),  # no node is shared with both p1 and p2
+    ("AND", False, "undetermined"),  # p2 may run on a new node of G+, which agrees with any node
     ("OR", True, "feasible"),
 ])
 def test_outcome_is_the_best_match_of_min_pattern_and_dependencies(falkordb, join, p2_has_node, expected):
@@ -138,3 +138,20 @@ def test_unknown_attribute_value(falkordb, completeness, expected):
     if expected == "undetermined":
         assert results["ts2"].missing == ["x.version"]
         assert results["ts2"].matches[0]["x"] == "jbi"
+
+
+def test_cs5_variant_needs_a_complete_node_inventory(falkordb):
+    """Without Node in C, TS4 may give a foothold on an unrecorded node with no application control,
+    so TS5 is undetermined; the paper's variant declares the node inventory complete."""
+    from metamodel.feasibility.backends import FalkorRunner, loadModel, withoutInferred
+
+    folder = CASES / "cs5"
+    model = loadVariant(folder / "scenario.yaml", folder / "variant.yaml")
+    patterns = loadPatterns(folder / "feasibility.yaml")
+    withoutInferred(model, patterns)
+    runner = FalkorRunner(falkordb.select_graph("cs5_no_node_inventory"))
+    loadModel(runner, model)
+    results = {r.step: r for r in evaluateFeasibility(runner, patterns, completeness=[])}
+    assert results["ts4"].outcome == Outcome.FEASIBLE
+    assert results["ts5"].outcome == Outcome.UNDETERMINED
+    assert results["ts7"].outcome == Outcome.UNDETERMINED

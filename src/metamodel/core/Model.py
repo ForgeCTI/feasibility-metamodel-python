@@ -12,10 +12,14 @@ class Model:
     def __init__(self) -> None:
         self._entities: dict[str, BaseEntity] = {}
         self._relationships: list[BaseRelationship] = []
+        # Indexes kept by add/remove/update_relationship, so that inserting n relationships takes
+        # O(n) time instead of O(n^2): relationship ids, and directed connections (type, source, target).
+        self._relationship_ids: dict[str, BaseRelationship] = {}
+        self._connections: set[tuple[str, str, str]] = set()
+        self._registry = Registry.load_default()
         #: Free-form scenario metadata (name, description, completeness set, ...),
         #: preserved by the JSON, YAML, and CSV serializers.
         self.metadata: dict = {}
-        self._registry = Registry.load_default()
 
     @property
     def entities(self) -> list[BaseEntity]:
@@ -52,9 +56,8 @@ class Model:
                 raise ValueError(
                     f"relationship type {obj.type} is not registered in the metamodel."
                 )
-            for rel in self._relationships:
-                if rel.id == obj.id:
-                    raise ValueError(f"relationship with id {obj.id} already exists.")
+            if obj.id in self._relationship_ids:
+                raise ValueError(f"relationship with id {obj.id} already exists.")
             if obj.source_entity.id not in self._entities:
                 raise ValueError("relationship source_entity is not present in the model.")
             if obj.target_entity.id not in self._entities:
@@ -62,14 +65,12 @@ class Model:
             for referenced in obj.referenced_entities():
                 if referenced.id not in self._entities:
                     raise ValueError(f"entity {referenced.name!r} referenced by the relationship is not present in the model.")
-            for rel in self._relationships:
-                if (
-                    rel.type == obj.type
-                    and rel.source_entity.id == obj.source_entity.id
-                    and rel.target_entity.id == obj.target_entity.id
-                ):
-                    raise ValueError("relationship already exists between these entities.")
+            connection = (obj.type, obj.source_entity.id, obj.target_entity.id)
+            if connection in self._connections:
+                raise ValueError("relationship already exists between these entities.")
             self._relationships.append(obj)
+            self._relationship_ids[obj.id] = obj
+            self._connections.add(connection)
             return obj
         raise TypeError("obj must be an instance of BaseEntity or BaseRelationship.")
 
@@ -90,9 +91,11 @@ class Model:
             del self._entities[obj.id]
             return
         if isinstance(obj, BaseRelationship):
-            if obj not in self._relationships:
+            if self._relationship_ids.get(obj.id) is not obj:
                 raise ValueError("relationship does not belong to the model.")
             self._relationships.remove(obj)
+            del self._relationship_ids[obj.id]
+            self._connections.discard((obj.type, obj.source_entity.id, obj.target_entity.id))
             return
         raise TypeError("obj must be an instance of BaseEntity or BaseRelationship.")
 
@@ -107,7 +110,7 @@ class Model:
 
         if not isinstance(relationship, BaseRelationship):
             raise TypeError("relationship must be an instance of BaseRelationship.")
-        if relationship not in self._relationships:
+        if self._relationship_ids.get(relationship.id) is not relationship:
             raise ValueError("relationship does not belong to the model.")
         new_source = source_entity if source_entity is not None else relationship.source_entity
         new_target = target_entity if target_entity is not None else relationship.target_entity
@@ -117,16 +120,13 @@ class Model:
             raise ValueError("source_entity is not present in the model.")
         if new_target.id not in self._entities:
             raise ValueError("target_entity is not present in the model.")
-        for rel in self._relationships:
-            if rel is relationship:
-                continue
-            if (
-                rel.type == relationship.type
-                and rel.source_entity.id == new_source.id
-                and rel.target_entity.id == new_target.id
-            ):
-                raise ValueError("relationship already exists between these entities.")
+        old = (relationship.type, relationship.source_entity.id, relationship.target_entity.id)
+        new = (relationship.type, new_source.id, new_target.id)
+        if new != old and new in self._connections:
+            raise ValueError("relationship already exists between these entities.")
         relationship._update_endpoints(new_source, new_target)
+        self._connections.discard(old)
+        self._connections.add(new)
 
     def get_entity(self, entity_id: str) -> BaseEntity:
         return self._entities[entity_id]
@@ -135,10 +135,7 @@ class Model:
         return entity_id in self._entities
 
     def get_relationship(self, relationship_id: str) -> BaseRelationship:
-        for rel in self._relationships:
-            if rel.id == relationship_id:
-                return rel
-        raise KeyError(relationship_id)
+        return self._relationship_ids[relationship_id]
 
     def find_entities(self, entity_type: str | type | None = None, **attributes) -> list[BaseEntity]:
         """Entities of a type (subclasses included when a class is given) matching attribute values."""
