@@ -11,9 +11,12 @@ class ThreatStep(BaseEntity):
     TTP the step implements, evaluated over the instance (Section 3.7 of the paper), and
     the progress of the adversary follows from the feasible steps and their matches.
     ``notes`` keeps free-text remarks, e.g. the informal precondition reported by CTI.
+    ``procedure`` optionally names how the step implements its TTP (e.g. ``adversary-in-the-middle``
+    for T1539); a ``counters`` relation restricted to some procedures prevents the step only if it
+    names one of them.
     """
 
-    _domain_attributes = ('phase', 'objective', 'notes', 'join')
+    _domain_attributes = ('phase', 'objective', 'notes', 'join', 'procedure')
     knowledge_class = 'posteriori'
 
     def __init__(
@@ -24,6 +27,7 @@ class ThreatStep(BaseEntity):
         objective: str | None = None,
         notes: list[str] | None = None,
         join: str = 'AND',
+        procedure: str | None = None,
         source: str | None = None,
     ) -> None:
         super().__init__(name=name, description=description, source=source)
@@ -35,6 +39,8 @@ class ThreatStep(BaseEntity):
         self.objective = objective
         self.notes = notes
         self.join = join
+        self._procedure: str | None
+        self.procedure = procedure
 
     @property
     def phase(self) -> str | None:
@@ -68,3 +74,11 @@ class ThreatStep(BaseEntity):
     @join.setter
     def join(self, value: str) -> None:
         self._join = require_allowed(value, "join", {'AND', 'OR'})
+
+    @property
+    def procedure(self) -> str | None:
+        return self._procedure
+
+    @procedure.setter
+    def procedure(self, value: str | None) -> None:
+        self._procedure = require_optional_str(value, "procedure")

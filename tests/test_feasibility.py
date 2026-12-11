@@ -155,3 +155,41 @@ def test_cs5_variant_needs_a_complete_node_inventory(falkordb):
     assert results["ts4"].outcome == Outcome.FEASIBLE
     assert results["ts5"].outcome == Outcome.UNDETERMINED
     assert results["ts7"].outcome == Outcome.UNDETERMINED
+
+def _evaluate_variant(falkordb, name, graph, change):
+    from metamodel.feasibility.backends import FalkorRunner, loadModel, withoutInferred
+
+    folder = CASES / name
+    model = loadVariant(folder / "scenario.yaml", folder / "variant.yaml")
+    patterns = loadPatterns(folder / "feasibility.yaml")
+    withoutInferred(model, patterns)
+    change({e.id: e for e in model.entities})
+    runner = FalkorRunner(falkordb.select_graph(graph))
+    loadModel(runner, model)
+    completeness = model.metadata.get("completeness") or []
+    return {r.step: r.outcome for r in evaluateFeasibility(runner, patterns, completeness)}
+
+
+@pytest.mark.parametrize("procedure, expected", [
+    ("adversary-in-the-middle", Outcome.NOT_FEASIBLE),   # the procedure countered by phishing-resistant MFA
+    ("browser-cookie-theft", Outcome.FEASIBLE),         # another procedure of T1539, e.g. an infostealer
+    (None, Outcome.FEASIBLE),                           # unknown procedure: the control does not prevent the step
+])
+def test_counters_restricted_to_procedures(falkordb, procedure, expected):
+    def change(entities):
+        entities["ts2"].procedure = procedure
+    outcomes = _evaluate_variant(falkordb, "motivating_example", f"me_procedure_{procedure}", change)
+    assert outcomes["ts2"] == expected
+
+
+@pytest.mark.parametrize("settings, expected", [
+    (["block-mounted-image-execution"], Outcome.NOT_FEASIBLE),
+    (["block-mounted-image-execution", "audit-scripts"], Outcome.NOT_FEASIBLE),
+    (["audit-scripts"], Outcome.FEASIBLE),   # a control of the same type with other settings
+    (None, Outcome.FEASIBLE),                # settings not recorded: the control does not prevent the step
+])
+def test_counters_with_required_settings(falkordb, settings, expected):
+    def change(entities):
+        entities["appctl"].settings = settings
+    outcomes = _evaluate_variant(falkordb, "cs5", f"cs5_settings_{len(settings or [])}_{(settings or ['none'])[-1]}", change)
+    assert outcomes["ts5"] == expected

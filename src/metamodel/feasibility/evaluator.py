@@ -312,7 +312,7 @@ def _negatives(runner, pattern: Pattern, rows: list[dict], result: StepResult, r
     if not rows or not pattern.negatives:
         return rows, []
     ids = sorted({row[x] for row in rows for x in pattern.negatives if row.get(x) is not None})
-    params = {"ttp": pattern.ttp, "ids": ids}
+    params = {"step": result.step, "ttp": pattern.ttp, "ids": ids}
     protections = runner.run(NEGATIVE_QUERY, params)
     result.queries.append(("negative patterns", NEGATIVE_QUERY, params))
     protected = {p["protected"] for p in protections}

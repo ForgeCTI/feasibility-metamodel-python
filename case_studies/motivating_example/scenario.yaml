@@ -37,7 +37,7 @@ entities:
 - {id: camp, type: Campaign, name: Spear-phishing vs. NATO members}
 - {id: threat, type: Threat, name: Credential phishing and mail theft}
 - {id: ts1, type: ThreatStep, name: PDF with malicious link}
-- {id: ts2, type: ThreatStep, name: Steal session cookie}
+- {id: ts2, type: ThreatStep, name: Steal session cookie, procedure: adversary-in-the-middle}
 - {id: ts3, type: ThreatStep, name: Exfiltrate inbox emails}
 - {id: ttp1, type: TTP, name: T1566.001, external_id: T1566.001}
 - {id: ttp2, type: TTP, name: T1539, external_id: T1539}

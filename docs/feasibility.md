@@ -14,6 +14,10 @@ entity types, relationship labels, and attributes (written `Type.attribute`, e.g
 
 * **feasible** if the pattern has a match in the instance graph *G* that satisfies its dependencies and that no
   negative pattern extends, i.e. no security control whose type counters *t* protects an entity of the match;
+  `counters` is an association class with two optional, multi-valued attributes: when it names `procedure`s, the
+  control prevents only steps whose `ThreatStep.procedure` is one of them; when it names `required_settings`, it
+  prevents them only through controls whose `SecurityControl.settings` include all of them. Missing information never
+  makes a control prevent a step (e.g. a step that names no procedure, or a control whose settings are not recorded);
 * **undetermined** if no such match exists in *G*, but one exists in an extension *G<sup>+</sup>* of *G* with nodes
   and edges whose types are not in *C*, and with values for the attributes that have no value in *G*, unless the
   attribute is in *C*; values recorded in *G* are never changed. The facts that *G<sup>+</sup>* adds, including the
@@ -31,7 +35,8 @@ the best value over its candidate matches. Each step has its own extension *G<su
 
 As a result, incomplete knowledge never makes a step that the reported threat can execute *not feasible*,
 provided that the facts in *G* are correct and current, the types and attributes in *C* are complete, and the
-preconditions and `counters` relations are correct: the actual environment is then one of the extensions
+preconditions and `counters` relations are correct, and the steps of the threat do not modify facts that later
+steps use (e.g., a disabled control or a created account): the actual environment is then one of the extensions
 *G<sup>+</sup>*, and the execution of each step is one of its candidate matches.
 
 Adversary-side steps, which have no precondition on the defended environment, are assumed feasible.

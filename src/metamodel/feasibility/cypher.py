@@ -55,14 +55,21 @@ def match_query(pattern: Pattern, *, existing=None, edges=None, constraints=None
 
 
 NEGATIVE_QUERY = (
-    f"MATCH (c:{ENTITY_LABEL}:SecurityControl)-[:instanceOf]->(k:{ENTITY_LABEL}:SecurityControlType)"
-    f"-[:counters]->(:{ENTITY_LABEL}:TTP {{external_id: $ttp}}),\n"
+    f"MATCH (s:{ENTITY_LABEL}:ThreatStep {{id: $step}}),\n"
+    f"      (c:{ENTITY_LABEL}:SecurityControl)-[:instanceOf]->(k:{ENTITY_LABEL}:SecurityControlType)"
+    f"-[r:counters]->(:{ENTITY_LABEL}:TTP {{external_id: $ttp}}),\n"
     f"      (c)-[:protects]->(x:{ENTITY_LABEL})\n"
     "WHERE x.id IN $ids\n"
+    "  AND (r.procedure IS NULL OR (s.procedure IS NOT NULL AND s.procedure IN r.procedure))\n"
+    "  AND (r.required_settings IS NULL OR (c.settings IS NOT NULL\n"
+    "       AND all(v IN r.required_settings WHERE v IN c.settings)))\n"
     "RETURN DISTINCT x.id AS protected, c.id AS control, k.id AS control_type"
 )
 """Negative pattern N(x) = {c:SecurityControl, k:SecurityControlType | instanceOf(c,k), counters(k,t),
-protects(c,x)}, evaluated at once for every candidate entity x (parameter ``ids``)."""
+protects(c,x)}, evaluated at once for every candidate entity x (parameter ``ids``). When the
+``counters`` link names procedures or required settings, the control prevents the step only if the
+step names one of these procedures and the control records all these settings; missing information
+never makes a control prevent a step."""
 
 STEPS_QUERY = (
     f"MATCH (s:{ENTITY_LABEL}:ThreatStep) "
